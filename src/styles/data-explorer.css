@@ -1,3 +1,9 @@
+/* During hydration the grid replaces a short loading message. Keep the fragment
+   at the top instead of anchoring the viewport to the content below the grid. */
+html:has(#sheet:target) {
+  overflow-anchor: none;
+}
+
 .data-orientation,
 .data-experience,
 .data-group-guide,

@@ -381,6 +381,22 @@ test("the spreadsheet shows every attribute with sticky names, column filters, a
   ).toEqual([]);
 });
 
+test("the home link keeps the grid in view through mobile hydration", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(basePath);
+    await page.getByRole("link", { name: "Open the full material table" }).click();
+    await expect(page.getByRole("status")).toContainText("materials shown in All attributes");
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    const box = await page.locator(".data-sheet-scroll").boundingBox();
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+    expect(box!.y).toBeLessThan(422);
+  }
+});
+
 test("the #sheet link opens the sheet on load and on later navigation", async ({ page }) => {
   const sheet = page.getByRole("region", { name: /^All attributes spreadsheet/u });
   for (const width of [1280, 320]) {

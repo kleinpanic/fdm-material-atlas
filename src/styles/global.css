@@ -122,7 +122,6 @@
 
   html {
     background: var(--color-page);
-    scroll-behavior: smooth;
   }
 
   body {
@@ -335,9 +334,7 @@
     background: var(--color-ink-strong);
     font-weight: var(--font-weight-semibold);
     translate: 0 calc(-100% - var(--spacing-4));
-    transition:
-      translate var(--duration-state) var(--ease-state),
-      outline-color var(--duration-state) var(--ease-state);
+    transition: outline-color var(--duration-state) var(--ease-state);
   }
 
   .skip-link:focus-visible {
