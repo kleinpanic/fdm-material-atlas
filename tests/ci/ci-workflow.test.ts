@@ -27,7 +27,7 @@ function expectReadOnlyCheckoutJob(name: string): void {
   expect(source).toContain(`uses: actions/checkout@${CHECKOUT_SHA} # v7.0.1`);
   expect(source).toMatch(/persist-credentials: false/u);
   expect(source).toContain(`uses: actions/setup-node@${SETUP_NODE_SHA} # v7.0.0`);
-  expect(source).toMatch(/node-version: 22\.23\.1/u);
+  expect(source).toMatch(/node-version: 22\.24\.0/u);
   expect(source).toMatch(/cache: npm\n          cache-dependency-path: package-lock\.json/u);
   expect(source).toContain("npm ci --ignore-scripts --no-audit --no-fund");
 }
@@ -98,8 +98,8 @@ describe("production CI workflow contract", () => {
       const source = job(name);
       expect(source).toContain("node tools/verify-ci-environment.mjs");
       expect(source).toContain("CI_CONTEXT: ci");
-      expect(source).toContain("CI_NODE_VERSION: 22.23.1");
-      expect(source).toContain("CI_NPM_VERSION: 10.9.8");
+      expect(source).toContain("CI_NODE_VERSION: 22.24.0");
+      expect(source).toContain("CI_NPM_VERSION: 10.9.9");
       expect(source).toContain("CI_LOCKFILE_STATE: clean");
       expect(source).toContain("SITE_ORIGIN: https://atlas.example");
       expect(source).toContain("SITE_BASE_PATH: /");

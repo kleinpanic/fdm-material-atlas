@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@${SHAS.setupNode} # v7.0.0
         with:
-          node-version: 22.23.1
+          node-version: 22.24.0
           cache: npm
           cache-dependency-path: package-lock.json
       - run: node tools/verify-ci-environment.mjs
@@ -65,7 +65,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@${SHAS.setupNode} # v7.0.0
         with:
-          node-version: 22.23.1
+          node-version: 22.24.0
           cache: npm
           cache-dependency-path: package-lock.json
       - id: pages
@@ -106,7 +106,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@${SHAS.setupNode} # v7.0.0
         with:
-          node-version: 22.23.1
+          node-version: 22.24.0
       - run: node tools/probe-pages.mjs
         env:
           DEPLOYED_PAGE_URL: \${{ needs.deploy.outputs.page_url }}
@@ -214,7 +214,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@${SHAS.setupNode} # v7.0.0
         with:
-          node-version: 22.23.1
+          node-version: 22.24.0
           cache: npm
           cache-dependency-path: package-lock.json
       - run: node tools/verify-ci-environment.mjs

@@ -70,11 +70,11 @@ describe("exact-artifact Pages contract", () => {
     ],
     [
       "probe cache",
-      "node-version: 22.23.1\n      - run: node tools/probe-pages.mjs",
-      "node-version: 22.23.1\n          cache: npm\n      - run: node tools/probe-pages.mjs",
+      "node-version: 22.24.0\n      - run: node tools/probe-pages.mjs",
+      "node-version: 22.24.0\n          cache: npm\n      - run: node tools/probe-pages.mjs",
       "PROBE_COMMAND_INVALID",
     ],
-    ["probe wrong runtime", "node-version: 22.23.1", "node-version: 22", "NODE_VERSION_INVALID"],
+    ["probe wrong runtime", "node-version: 22.24.0", "node-version: 22", "NODE_VERSION_INVALID"],
     [
       "probe missing deploy output",
       "${{ needs.deploy.outputs.page_url }}",

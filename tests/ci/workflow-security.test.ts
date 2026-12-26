@@ -78,8 +78,8 @@ describe("workflow trust boundary", () => {
 
 const safeEnvironment = Object.freeze({
   CI_CONTEXT: "pages",
-  CI_NODE_VERSION: "22.23.1",
-  CI_NPM_VERSION: "10.9.8",
+  CI_NODE_VERSION: "22.24.0",
+  CI_NPM_VERSION: "10.9.9",
   CI_LOCKFILE_STATE: "clean",
   GITHUB_EVENT_NAME: "push",
   GITHUB_REF: "refs/heads/main",
@@ -95,8 +95,8 @@ describe("controlled CI environment", () => {
       issues: [],
       values: {
         context: "pages",
-        nodeVersion: "22.23.1",
-        npmVersion: "10.9.8",
+        nodeVersion: "22.24.0",
+        npmVersion: "10.9.9",
         eventName: "push",
         ref: "refs/heads/main",
         defaultBranch: "main",
