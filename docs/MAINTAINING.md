@@ -34,9 +34,13 @@ The 42 listings yield 43 grades because TPU 85A and 90A share a page. Check name
 against the [Filament Guide](https://bambulab.com/en/filament/guide) by column, including the
 PLA Silk link to Multi-Color. Record nozzle temperature in °C, dry-before-use requirement,
 supported nozzle options and HDT at 0.45 MPa in °C. Steel includes stainless and hardened;
-retain hardened-only restrictions. Leave missing fields null (including Gradient and Palette).
+retain hardened-only restrictions. Record bed range for textured PEI and drying for a convection
+oven. A color change is not a new material: Gradient and Palette share the PLA Basic values.
+Leave HDT null only where Bambu publishes none (TPU, PVA and support grades).
 PLA Lite appears in the guide. [PETG HF](https://wiki.bambulab.com/en/filament/petg) and
-[Support for PA/PET](https://wiki.bambulab.com/en/filament/support) appear in the wiki.
+[Support for PA/PET](https://wiki.bambulab.com/en/filament/support) appear in the wiki. Their settings come from the
+[PETG HF](https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf) and
+[Support for PA/PET](https://store.bblcdn.eu/s8/default/a515fafc99ab483092a3aaeed8e95841/Bambu_Support_for_PA_and_PET_Technical_Data_Sheet.pdf) data sheets.
 Keep these three separate from shop counts. Update the date, audit and `tests/app/bambu.test.ts`
 together when the inventory changes.
 
@@ -149,7 +153,7 @@ Do not repair a public data problem by rewriting shared history. Keep the correc
 ## Cross-brand filament index
 
 `/materials/#index` covers FDM/FFF filament marketed by the spool to individuals.
-On 2026-12-25 the index grouped 138 retail examples into 103 entries across US,
+On 2026-12-25 the index grouped 139 retail examples into 103 entries across US,
 EU, UK, Swiss and South African storefronts. Each link points to a listing with a price,
 variant or ordering option. Two hardnesses can share one product page. A listing
 does not establish local stock, shipping, certification or printer compatibility.
@@ -168,3 +172,16 @@ industrial feedstock without a consumer shop listing. Specialist spools are
 included for identification. The survey did not establish retail availability
 for plain PCT, PBS or unfilled PA612. Coverage varies by region; the SBS
 example comes from South Africa (ZA).
+
+Settings live in `src/features/atlas/settings.ts`. Entries whose first listing is a Bambu grade
+reuse that grade. The rest name the product whose maker page or data sheet gives nozzle, bed,
+drying and HDT at 0.45 MPa. Read the 3DXTech text values, because the image labels on its product
+pages repeat one set of numbers for every filament. Omit HDT measured at another load. The
+drying value may come from another product of the same polymer only when the value names it.
+Main sources: [3DXTech drying](https://www.3dxtech.com/blogs/featured/how-to-dry-filament),
+[colorFabb](https://colorfabb.com/print-support), [Fillamentum drying](https://fillamentum.com/wp-content/uploads/2023/10/Recommendation-for-filament-processing_drying_EN_12102023.pdf),
+[Spectrum drying](https://spectrumfilaments.com/en/filament-drying/),
+[Prusa drying](https://help.prusa3d.com/article/drying-filament_332086) and the listed product pages.
+
+No maker drying value was found for COC, EVA, flexible PLA, MABS, PCL, PK-based, SBS or TPC.
+These show "Not listed by maker".

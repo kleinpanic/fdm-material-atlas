@@ -8,8 +8,14 @@ interface Props {
 const families = new Map(Astro.props.materials.map(({ slug, name }) => [slug, name]));
 const base = import.meta.env.BASE_URL;
 const references = new Map([
-  ["PETG HF", "https://wiki.bambulab.com/en/filament/petg"],
-  ["Support for PA/PET", "https://wiki.bambulab.com/en/filament/support"],
+  [
+    "PETG HF",
+    "https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf",
+  ],
+  [
+    "Support for PA/PET",
+    "https://store.bblcdn.eu/s8/default/a515fafc99ab483092a3aaeed8e95841/Bambu_Support_for_PA_and_PET_Technical_Data_Sheet.pdf",
+  ],
 ]);
 ---
 
@@ -24,9 +30,10 @@ const references = new Map([
   </p>
   <p>
     Settings and heat deflection temperatures (HDT at 0.45 MPa) come from the{" "}
-    <a href={guide}>Bambu Filament Guide</a>. HDT measures deflection under test load. Use the
-    product data sheet to check working temperatures and printer compatibility. A dash means
-    unavailable or inapplicable.
+    <a href={guide}>Bambu Filament Guide</a> and data sheets. Bed values are for textured PEI, and drying
+    values for a convection oven. Color does not change these settings: PLA Basic Gradient and PLA Palette
+    use the PLA Basic values. HDT measures deflection under test load. Use the product data sheet to check
+    working temperatures and printer compatibility.
   </p>
   <div class="grade-tools" hidden>
     <label for="grade-search">Find a filament</label>
@@ -43,6 +50,7 @@ const references = new Map([
               "Grade ↗",
               "Application or distinction",
               "Nozzle °C",
+              "Bed °C",
               "Dry before use",
               "Nozzle options",
               "HDT °C",
@@ -53,24 +61,28 @@ const references = new Map([
       </thead>
       <tbody>
         {
-          grades.map(({ name, shop, note, nozzle, dry, tip, hdt, family }) => (
+          grades.map(({ name, shop, note, nozzle, bed, dry, drying, tip, hdt, family }) => (
             <tr>
               <th scope="row">
                 <a href={shop ? store + shop : (references.get(name) ?? guide)}>{name}</a>
                 {!shop && <small>Reference only</small>}
               </th>
               <td>{note}</td>
-              <td>{nozzle?.join("–") ?? "—"}</td>
-              <td>{dry ?? "—"}</td>
-              <td>{tip ?? "—"}</td>
-              <td>{hdt ?? "—"}</td>
+              <td>{nozzle.join("–")}</td>
+              <td>{bed}</td>
+              <td>
+                {dry}
+                <small>{drying}</small>
+              </td>
+              <td>{tip}</td>
+              <td>{hdt ?? "Not published"}</td>
               <td>
                 {family ? (
                   <a href={internalHref(base, { id: "material", slug: family })}>
                     {families.get(family)}
                   </a>
                 ) : (
-                  "—"
+                  "No matching guide"
                 )}
               </td>
             </tr>
@@ -196,10 +208,16 @@ const references = new Map([
   thead th:first-child {
     z-index: 3;
   }
+  :is(th, td):not(:first-child) {
+    min-width: 5.5rem;
+  }
   td:nth-child(2) {
     min-width: 14rem;
   }
   td:nth-child(5) {
+    min-width: 8.5rem;
+  }
+  td:nth-child(6) {
     min-width: 11rem;
   }
   td a {

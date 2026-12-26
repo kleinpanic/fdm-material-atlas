@@ -22,6 +22,10 @@ const kinds = [...new Set(filaments.map((row) => row.kind))].sort();
     grades can require industrial heat or fume controls. Check the exact spool’s technical and safety
     sheets before printing.
   </p>
+  <p>
+    Settings are the maker’s starting values for the product named in each entry. Color changes
+    within that product keep the same settings. Other brands and grades can differ.
+  </p>
   <div class="filters" hidden>
     <label
       >Search the filament index
@@ -53,7 +57,7 @@ const kinds = [...new Set(filaments.map((row) => row.kind))].sort();
   <p aria-live="polite" id="index-count"></p>
   <ul aria-label="Retail filaments" tabindex="0">
     {
-      filaments.map(({ name, description, kind, setup, slug, shops }) => (
+      filaments.map(({ name, description, kind, setup, slug, shops, settings }) => (
         <li data-kind={kind} data-setup={setup}>
           <div>
             <>
@@ -79,6 +83,33 @@ const kinds = [...new Set(filaments.map((row) => row.kind))].sort();
           ) : (
             <span>Index only</span>
           )}
+          <dl>
+            <div>
+              <dt>Nozzle</dt>
+              <dd>{settings.nozzle} °C</dd>
+            </div>
+            <div>
+              <dt>Bed</dt>
+              <dd>
+                {settings.bed}
+                {/\d$/u.test(settings.bed) && " °C"}
+              </dd>
+            </div>
+            <div>
+              <dt>Drying</dt>
+              <dd>{settings.drying ?? "Not listed by maker"}</dd>
+            </div>
+            {settings.hdt && (
+              <div>
+                <dt>HDT 0.45 MPa</dt>
+                <dd>{settings.hdt} °C</dd>
+              </div>
+            )}
+            <div>
+              <dt>Settings from</dt>
+              <dd>{settings.product}</dd>
+            </div>
+          </dl>
         </li>
       ))
     }
@@ -198,6 +229,21 @@ const kinds = [...new Set(filaments.map((row) => row.kind))].sort();
   li a:not([hidden]) {
     display: block;
     padding-block: var(--spacing-1);
+  }
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2) var(--spacing-4);
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  dt {
+    color: var(--color-ink-muted);
+    font-size: 0.825rem;
+  }
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
   }
   @media (min-width: 48rem) {
     li:not([hidden]) {

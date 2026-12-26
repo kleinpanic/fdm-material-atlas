@@ -19,13 +19,36 @@ it("covers the five US shop pages and keeps reference-only grades distinct", () 
     "PETG HF",
     "Support for PA/PET",
   ]);
-  expect(grades.filter(({ nozzle }) => nozzle)).toHaveLength(42);
   const atlas = loadPublicAtlas();
   for (const grade of grades) {
     if (grade.family) expect(atlas.materials.some(({ slug }) => slug === grade.family)).toBe(true);
     if (grade.shop) expect(grade.shop).toMatch(/^[a-z0-9-]+$/u);
-    if (grade.nozzle) expect(grade.nozzle[0]).toBeLessThan(grade.nozzle[1]);
+    expect(grade.nozzle[0]).toBeLessThan(grade.nozzle[1]);
   }
   expect(grades.find(({ name }) => name === "PET-CF")?.family).toBeNull();
   expect(grades.find(({ name }) => name === "TPU 75A")?.note).toContain("2.85");
+});
+
+it("keeps color-only grades identical to PLA Basic and leaves only unpublished HDT empty", () => {
+  const measurements = (name: string) => {
+    const { nozzle, bed, dry, drying, hdt, tip } = grades.find((grade) => grade.name === name)!;
+    return { nozzle, bed, dry, drying, hdt, tip };
+  };
+  for (const name of ["PLA Basic Gradient", "PLA Palette"]) {
+    expect(measurements(name)).toEqual(measurements("PLA Basic"));
+  }
+  expect(grades.filter(({ hdt }) => hdt === null).map(({ name }) => name)).toEqual([
+    "TPU 75A",
+    "TPU 85A",
+    "TPU 90A",
+    "TPU 95A HF",
+    "TPU for AMS",
+    "Support for PLA",
+    "Support for PLA/PETG",
+    "Support for ABS",
+    "PVA",
+    "Support for PA/PET",
+  ]);
+  expect(measurements("PET-CF").bed).toBe("70–100");
+  expect(measurements("Support for PLA/PETG").drying).toBe("75 °C · 8 h");
 });

@@ -1,4 +1,5 @@
 import { grades, store } from "./bambu.ts";
+import { settingsFor } from "./settings.ts";
 
 // Retail evidence and inclusion rules: docs/MAINTAINING.md. No selector inputs.
 export const checked = "2026-12-25";
@@ -115,7 +116,7 @@ const rows: Entry[] = [
   ["PP", "Polypropylene", "Polymer", special, "polypropylene", fiber("PP","pp-filament")],
   ["PP-CF", "Carbon fiber polypropylene", "Composite", special, null, f2p("Nanovia PP CF","pp-polypropylene/1665-pp-cf")],
   ["PP-GF", "Glass fiber polypropylene", "Composite", special, null, listing("Prusament PP Glass Fiber","EU","https://www.prusa3d.com/product/prusament-pp-glass-fiber-natural-850g-nfc/")],
-  ["HDPE", "High-density polyethylene", "Polymer", special, null, listing("Wex Ventures HDPE","US","https://www.wexventures.net/product-page/hdpe-filament")],
+  ["HDPE", "High-density polyethylene", "Polymer", special, null, listing("Wex Ventures HDPE","US","https://www.wexventures.net/product-page/hdpe-filament"), f2p("Spectrum HDPE","advanced/4157-hdpe-spectrum")],
   ["EVA", "Ethylene vinyl acetate · flexible", "Polymer", special, null, listing("Tucab Fil3D EVA","EU","https://mauser.pt/096-7453/tucab-fil3d-rolo-de-filamento-de-impressao-3d-flexivel-em-eva-de-1-75mm-natural-1kg")],
   ["TPO", "Flexible polyolefin · PP", "Polymer", special, null, listing("PPprint P-TPO 835 flex","EU","https://www.ppprint.de/en/product/p-tpo-835-flex/")],
   ["TPU 95A", "Flexible thermoplastic polyurethane", "Polymer", special, "tpu-95a", bambu("TPU 95A HF"), dx("3DXFLEX TPU 95A","3dxflex-tpu-95a")],
@@ -158,5 +159,6 @@ export const filaments = rows
     setup,
     slug,
     shops,
+    settings: settingsFor(name, shops[0]!.product),
   }))
   .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));

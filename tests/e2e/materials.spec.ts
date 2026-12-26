@@ -81,6 +81,8 @@ test("Bambu grade lookup distinguishes PET and PETG and preserves family links",
   await expect(rows.locator("td a")).toHaveAttribute("href", `${basePath}materials/petg-cf/`);
   await search.fill("unlisted");
   await expect(page.locator("#grade-count")).toContainText("No matches");
+  await search.fill("PLA Palette");
+  await expect(rows).toContainText("190–230");
   await search.clear();
   await expect(rows).toHaveCount(46);
 });
@@ -93,7 +95,8 @@ test("the no-script atlas lists every canonical material and links to static ref
   await page.goto(`${basePath}materials/`);
   await expect(page.locator(".atlas-row")).toHaveCount(23);
   await expect(page.locator("#index li")).toHaveCount(103);
-  await expect(page.locator("#index a[data-region]")).toHaveCount(138);
+  await expect(page.locator("#index dl")).toHaveCount(103);
+  await expect(page.locator("#index a[data-region]")).toHaveCount(139);
   await expect(page.locator(".atlas-fallback")).toContainText(
     "All validated materials remain listed",
   );

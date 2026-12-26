@@ -1,44 +1,61 @@
 // US collection and Bambu Filament Guide, checked 2026-12-25. See docs/MAINTAINING.md.
 // Family is a reading link only. Never fill missing grade measurements from the selector.
+// A null HDT means Bambu publishes no value for that grade.
 export const guide = "https://bambulab.com/en/filament/guide";
 export const store = "https://us.store.bambulab.com/en/products/";
 const steel = "0.4 / 0.6 / 0.8 mm steel";
 const hardened = "0.4 / 0.6 / 0.8 mm hardened steel";
 const anySize = "All sizes in guide";
+// Color changes only: these grades share PLA Basic measurements.
+const plaBasic = [[190, 230], "Optional", 57, anySize] as const;
+
+// Textured PEI bed range and convection-oven drying, in °C. First match wins.
+const bedAndDrying: readonly (readonly [RegExp, bed: string, drying: string])[] = [
+  [/^PLA (Basic|Lite|Matte|Translucent|Tough|Pure|Palette)/u, "55–65", "50 °C · 8 h"],
+  [/^(PLA|Support for PLA$)/u, "55–65", "55 °C · 8 h"],
+  [/^PETG Matte/u, "55–65", "65 °C · 8 h"],
+  [/^PETG-CF/u, "60–80", "65 °C · 8 h"],
+  [/^PETG/u, "65–75", "65 °C · 8 h"],
+  [/^Support for PLA\/PETG/u, "60–70", "75 °C · 8 h"],
+  [/^PVA/u, "35–45", "80 °C · 8–12 h"],
+  [/^ASA Aero/u, "80–90", "80 °C · 8 h"],
+  [/^(ABS|ASA)/u, "90–100", "80 °C · 8 h"],
+  [/^Support for ABS/u, "80–100", "80 °C · 4 h"],
+  [/^PC/u, "90–110", "80 °C · 8 h"],
+  [/^TPU/u, "30–35", "70 °C · 8 h"],
+  [/^PET-CF/u, "70–100", "80 °C · 8–12 h"],
+  [/^Support for PA\/PET/u, "80–100", "80 °C · 8–12 h"],
+  [/^(PAHT|PA6)/u, "100–120", "80 °C · 8–12 h"],
+  [/^(PPA|PPS)/u, "100–120", "100–140 °C · 8–12 h"],
+];
+function conditions(name: string) {
+  const match = bedAndDrying.find(([pattern]) => pattern.test(name));
+  if (!match) throw new Error(`Missing bed and drying settings: ${name}`);
+  return [match[1], match[2]] as const;
+}
 
 function grade(
   name: string,
   shop: string | null,
   family: string | null,
   note: string,
-  nozzle: readonly [number, number] | null,
-  dry: "Required" | "Optional" | null,
+  nozzle: readonly [number, number],
+  dry: "Required" | "Optional",
   hdt: number | null,
-  tip: string | null,
+  tip: string,
 ) {
-  return { name, shop, family, note, nozzle, dry, hdt, tip };
+  const [bed, drying] = conditions(name);
+  return { name, shop, family, note, nozzle, dry, hdt, tip, bed, drying };
 }
 
 export const grades = [
-  grade(
-    "PLA Basic",
-    "pla-basic-filament",
-    "pla",
-    "Everyday models",
-    [190, 230],
-    "Optional",
-    57,
-    anySize,
-  ),
+  grade("PLA Basic", "pla-basic-filament", "pla", "Everyday models", ...plaBasic),
   grade(
     "PLA Basic Gradient",
     "pla-basic-gradient",
     "pla",
     "Gradual color changes along the spool",
-    null,
-    null,
-    null,
-    null,
+    ...plaBasic,
   ),
   grade("PLA Matte", "pla-matte", "pla", "Low-gloss surface", [190, 230], "Optional", 58, anySize),
   grade(
@@ -56,10 +73,7 @@ export const grades = [
     "pla-palette",
     "pla",
     "Layered color blending · also sold as CMYKW",
-    null,
-    null,
-    null,
-    null,
+    ...plaBasic,
   ),
   grade(
     "PLA Silk+",
@@ -352,15 +366,15 @@ export const grades = [
   ),
   grade("PVA", "pva", "pva-bvoh", "Water-soluble support", [220, 250], "Required", null, steel),
   grade("PLA Lite", null, "pla", "Guide only", [190, 240], "Optional", 60, anySize),
-  grade("PETG HF", null, "petg", "Wiki · high-flow PETG", null, null, null, null),
+  grade("PETG HF", null, "petg", "High-flow PETG", [230, 260], "Optional", 69, anySize),
   grade(
     "Support for PA/PET",
     null,
     null,
-    "Wiki · polyamide or PET support interface",
+    "Polyamide or PET support interface",
+    [260, 290],
+    "Required",
     null,
-    null,
-    null,
-    null,
+    steel,
   ),
 ];
