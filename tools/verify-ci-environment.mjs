@@ -2,8 +2,8 @@
 
 import { isMainModule } from "./lib/main-module.mjs";
 
-const EXPECTED_NODE = "22.23.1";
-const EXPECTED_NPM = "10.9.8";
+const EXPECTED_NODE = "22.24.0";
+const EXPECTED_NPM = "10.9.9";
 const MAX_VALUE_BYTES = 2048;
 
 const ALLOWED_NAMES = Object.freeze([
