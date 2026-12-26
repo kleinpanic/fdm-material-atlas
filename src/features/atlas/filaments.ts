@@ -2,7 +2,7 @@ import { grades, store } from "./bambu.ts";
 
 // Retail evidence and inclusion rules: docs/MAINTAINING.md. No selector inputs.
 export const checked = "2026-12-25";
-type Region = "US" | "EU" | "UK" | "CH";
+type Region = "US" | "EU" | "UK" | "CH" | "ZA";
 type Kind = "Polymer" | "Blend" | "Formulation" | "Composite" | "Support";
 type Setup = "Desktop" | "Special setup" | "Specialist";
 function listing(product: string, region: Region, href: string) {
@@ -14,6 +14,8 @@ const fiber = (product: string, handle: string) =>
   listing(`Fiberlogy ${product}`, "EU", `https://fiberlogy.com/en/product/${handle}/`);
 const fabb = (product: string, handle: string) =>
   listing(`colorFabb ${product}`, "EU", `https://colorfabb.com/${handle}`);
+const polymaker = (product: string, handle: string) =>
+  listing(`Polymaker ${product}`, "US", `https://shop.polymaker.com/products/${handle}`);
 const poly = (product: string, handle: string) =>
   listing(
     `Polymaker Fiberon ${product}`,
@@ -43,6 +45,31 @@ const specialist = "Specialist";
 
 // prettier-ignore
 const rows: Entry[] = [
+  ["HT-PLA", "High-temperature PLA · check heat limits for the exact grade", "Formulation", desktop, null, polymaker("HT-PLA","polymaker-ht-pla")],
+  ["HT-PLA-GF", "Glass fiber reinforced high-temperature PLA", "Composite", special, null, polymaker("HT-PLA-GF","polymaker-ht-pla-gf")],
+  ["UV shift PLA", "Photochromic PLA · changes color in ultraviolet light", "Formulation", desktop, null, polymaker("Panchroma UV Shift PLA","uv-shift-pla")],
+  ["Sandable PLA", "Cosplay and prop finishing", "Formulation", desktop, null, polymaker("PolyLite CosPLA","polylite-cospla")],
+  ["Pre-foamed PLA", "Lightweight PLA · already expanded on the spool", "Formulation", desktop, null, polymaker("PolyLite LW-PLA","polylite-lw-pla")],
+  ["Flexible PETG", "Elastic PETG formulation · check feed path", "Formulation", special, null, polymaker("G-Flex PETG","polymaker-gflex-petg")],
+  ["PET-GF", "Glass fiber PET · 15% reinforcement", "Composite", special, null, polymaker("Fiberon PET-GF15","fiberon-pet-gf15")],
+  ["PETG-rCF", "PETG with recycled carbon fiber", "Composite", special, null, polymaker("Fiberon PETG-rCF08","fiberon-petg-rcf08")],
+  ["Foaming TPU", "Flexible polyurethane foam · variable hardness", "Formulation", special, null, fabb("varioShore TPU Natural","varioshore-tpu-natural")],
+  ["SBS", "Styrene butadiene styrene · flexible", "Polymer", special, null, listing("Fil-X SBS","ZA","https://x3d.co.za/product/fil-x-sbs-filament-1-75mm-black/")],
+  ["SAN", "Styrene acrylonitrile · transparent grade", "Polymer", special, null, listing("purefil SAN","EU","https://www.purefil.at/en/filament/san-filament/purefil-san-filament_309_7549/")],
+  ["OBC", "Olefin block copolymer · flexible polyolefin", "Polymer", special, null, listing("PrimaSelect OBC","EU","https://primacreator.com/products/primaselect-obc")],
+  ["COC", "Cyclic olefin copolymer · transparent grade", "Polymer", special, null, listing("CREAMELT COC","CH","https://creamelt.com/wp/product/creamelt-coc-transparent/")],
+  ["TPV", "Thermoplastic vulcanizate · flexible", "Blend", special, null, listing("purefil TPV","EU","https://www.purefil.de/purefil-tpv-98a-filament_1249_9948/")],
+  ["PK-based", "Polyketone-based wear-resistant formulation", "Formulation", special, null, listing("Zedex ZX-200 LT","EU","https://filamentworld.de/shop/special-filament/feuerfestes-filament/zedex-zx200lt-tribo-filament-natur-1-75-mm/?switch_shop=b2c")],
+  ["PPSU", "Polyphenylsulfone · high-temperature equipment", "Polymer", specialist, null, listing("3DXTech ThermaX PPSU","US","https://www.printedsolid.com/products/3dxtech-thermax-ppsu-1-75mm-500g-natural")],
+  ["Wear-resistant PA6", "Nylon 6 for sliding contact", "Formulation", special, null, dx("WEARX Nylon 6","wearx-1")],
+  ["PA12-GF", "Glass fiber nylon 12", "Composite", special, null, dx("FIBREX Nylon 12+GF30","fibrex-nylon-12-gf30-1")],
+  ["ESD ABS", "Electrostatic dissipative ABS", "Formulation", special, null, dx("3DXSTAT ESD-ABS","3dxstat-esd-abs-1")],
+  ["ESD PC", "Electrostatic dissipative polycarbonate", "Formulation", special, null, dx("3DXSTAT ESD-PC","3dxstat-esd-pc-1")],
+  ["ESD PCTG", "Electrostatic dissipative copolyester", "Formulation", special, null, dx("3DXLABS ESD-PCTG","3dxlabs-esd-pctg")],
+  ["EMI ABS", "Electromagnetic shielding grade", "Formulation", special, null, dx("3DXLABS EMI-ABS","3dxlabs-emi-abs")],
+  ["FR PC-ABS", "Flame-retardant polycarbonate / ABS blend", "Blend", special, null, dx("FIREWIRE FR-PC/ABS","firewire-r-fr-pc-abs")],
+  ["FR TPU", "Flame-retardant flexible polyurethane", "Formulation", special, null, dx("3DXLABS FR-TPU 90A","3dxlabs-fr-tpu-90a")],
+  ["High-temperature breakaway", "Support for dual extrusion · match chamber temperature and model material", "Support", specialist, null, dx("ThermaX HTS1","thermax-hts1-1")],
   ["PLA", "Polylactic acid · general purpose", "Polymer", desktop, "pla", bambu("PLA Basic"), dx("ECOMAX PLA","ecomax-r-pla")],
   ["PLA+ / Tough PLA", "Impact-modified PLA", "Formulation", desktop, "tough-pla", bambu("PLA Tough+"), dx("ECOMAX Tough PLA","ecomax-r-tough-pla")],
   ["Flexible PLA", "Soft PLA · check feed path", "Formulation", special, null, listing("TM3D PLA Flex","EU","https://tm3dfilament.com/products/pla-flex-black")],

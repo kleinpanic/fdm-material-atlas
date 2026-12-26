@@ -149,8 +149,8 @@ Do not repair a public data problem by rewriting shared history. Keep the correc
 ## Cross-brand filament index
 
 `/materials/#index` covers FDM/FFF filament marketed by the spool to individuals.
-On 2026-12-25 the index grouped 113 retail examples into 78 entries across US,
-EU, UK and Swiss storefronts. Each link points to a product listing with a price,
+On 2026-12-25 the index grouped 138 retail examples into 103 entries across US,
+EU, UK, Swiss and South African storefronts. Each link points to a listing with a price,
 variant or ordering option. Two hardnesses can share one product page. A listing
 does not establish local stock, shipping, certification or printer compatibility.
 The 23 guided families remain the only inputs to selection and scoring.
@@ -165,6 +165,6 @@ polymers distinct. A composite listing proves only that composite is offered.
 
 Scope excludes resins, powders, pellets, bundles, quote-only products and
 industrial feedstock without a consumer shop listing. Specialist spools are
-included for identification. The survey did not establish plain PCT, PBS,
-SBS or unfilled PA612 retail availability. It is a maintained sample of the
-market, not a complete inventory of every brand or color.
+included for identification. The survey did not establish retail availability
+for plain PCT, PBS or unfilled PA612. Coverage varies by region; the SBS
+example comes from South Africa (ZA).

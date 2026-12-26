@@ -48,7 +48,14 @@ test("retail index combines material, setup and shop filters on mobile and deskt
     await expect(index.locator("#index-count")).toContainText("No matches");
     await index.getByText("Reset index").click();
     await expect(search).toBeFocused();
-    await expect(rows).toHaveCount(78);
+    await expect(rows).toHaveCount(103);
+    await index.getByLabel("Shop region").selectOption("ZA");
+    await expect(rows).toHaveCount(1);
+    await expect(rows.getByRole("link")).toHaveAttribute(
+      "href",
+      "https://x3d.co.za/product/fil-x-sbs-filament-1-75mm-black/",
+    );
+    await index.getByText("Reset index").click();
     await index.getByLabel("Material type").selectOption("Polymer");
     await index.getByLabel("Printer setup").selectOption("Desktop");
     await search.fill("polyhydroxyalkanoate");
@@ -85,8 +92,8 @@ test("the no-script atlas lists every canonical material and links to static ref
   const page = await context.newPage();
   await page.goto(`${basePath}materials/`);
   await expect(page.locator(".atlas-row")).toHaveCount(23);
-  await expect(page.locator("#index li")).toHaveCount(78);
-  await expect(page.locator("#index a[data-region]")).toHaveCount(113);
+  await expect(page.locator("#index li")).toHaveCount(103);
+  await expect(page.locator("#index a[data-region]")).toHaveCount(138);
   await expect(page.locator(".atlas-fallback")).toContainText(
     "All validated materials remain listed",
   );

@@ -39,6 +39,13 @@ it("keeps distinct chemistries and specialist equipment visible", () => {
     "PET",
     "PEBA",
     "SEBS",
+    "SBS",
+    "SAN",
+    "OBC",
+    "COC",
+    "TPV",
+    "PK-based",
+    "PPSU",
     "HDPE",
     "PA11",
     "PA6/66",
@@ -50,4 +57,7 @@ it("keeps distinct chemistries and specialist equipment visible", () => {
   expect(index.get("PET")?.slug).toBeNull();
   expect(index.get("PCTG")?.slug).toBe("pctg");
   expect(index.get("PEEK")?.setup).toBe("Specialist");
+  expect(index.get("PPSU")?.setup).toBe("Specialist");
+  expect(index.get("PET-GF")?.kind).toBe("Composite");
+  expect(index.get("PET-GF")?.slug).toBeNull();
 });
