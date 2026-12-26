@@ -8,13 +8,23 @@ import type { ExplorerCell } from "../../features/data-explorer/model.ts";
 
 // The project intentionally narrows global JSX intrinsic tags. These typed aliases
 // still emit the corresponding native elements without broadening that global surface.
-const Table = "table" as unknown as ComponentType<JSX.HTMLAttributes<HTMLTableElement>>;
-const Caption = "caption" as unknown as ComponentType<JSX.HTMLAttributes<HTMLTableCaptionElement>>;
-const TableHead = "thead" as unknown as ComponentType<JSX.HTMLAttributes<HTMLTableSectionElement>>;
-const TableBody = "tbody" as unknown as ComponentType<JSX.HTMLAttributes<HTMLTableSectionElement>>;
-const TableRow = "tr" as unknown as ComponentType<JSX.HTMLAttributes<HTMLTableRowElement>>;
-const TableHeader = "th" as unknown as ComponentType<JSX.HTMLAttributes<HTMLTableCellElement>>;
-const TableData = "td" as unknown as ComponentType<JSX.HTMLAttributes<HTMLTableCellElement>>;
+export const Table = "table" as unknown as ComponentType<JSX.HTMLAttributes<HTMLTableElement>>;
+export const Caption = "caption" as unknown as ComponentType<
+  JSX.HTMLAttributes<HTMLTableCaptionElement>
+>;
+export const TableHead = "thead" as unknown as ComponentType<
+  JSX.HTMLAttributes<HTMLTableSectionElement>
+>;
+export const TableBody = "tbody" as unknown as ComponentType<
+  JSX.HTMLAttributes<HTMLTableSectionElement>
+>;
+export const TableRow = "tr" as unknown as ComponentType<JSX.HTMLAttributes<HTMLTableRowElement>>;
+export const TableHeader = "th" as unknown as ComponentType<
+  JSX.ThHTMLAttributes<HTMLTableCellElement>
+>;
+export const TableData = "td" as unknown as ComponentType<
+  JSX.TdHTMLAttributes<HTMLTableCellElement>
+>;
 
 type CellProps = Readonly<{ cell: ExplorerCell }>;
 

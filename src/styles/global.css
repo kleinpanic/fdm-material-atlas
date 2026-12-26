@@ -79,6 +79,29 @@
 }
 /* atlas-theme:end */
 
+/*
+ * Composition roles derived from the approved theme above. They stay outside
+ * the theme region because that region is an exact, reviewed value contract.
+ */
+:root {
+  --spacing-3: 0.75rem;
+  --spacing-5: 1.25rem;
+  --spacing-section: clamp(var(--spacing-8), 5vw, var(--spacing-16));
+  --text-hero: clamp(2.25rem, 1.45rem + 3.4vw, 4.25rem);
+  --text-hero--line-height: 1.03;
+  --text-title: clamp(1.5rem, 1.35rem + 0.65vw, 2rem);
+  --text-title--line-height: 1.15;
+  --text-subheading: 1.25rem;
+  --text-subheading--line-height: 1.3;
+  --text-lede: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --tracking-hero: -0.035em;
+  --tracking-title: -0.018em;
+  --width-hero: 20ch;
+  --size-rule-heavy: 4px;
+  --color-rule-strong: var(--color-ink-muted);
+  --color-link-rule: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
 @layer base {
   *,
   *::before,
@@ -99,7 +122,6 @@
 
   html {
     background: var(--color-page);
-    scroll-behavior: smooth;
   }
 
   body {
@@ -121,19 +143,44 @@
   }
 
   h1 {
+    max-inline-size: var(--width-hero);
     margin-block: 0 var(--spacing-6);
-    font-size: var(--text-display);
-    line-height: var(--text-display--line-height);
+    font-size: var(--text-hero);
+    letter-spacing: var(--tracking-hero);
+    line-height: var(--text-hero--line-height);
   }
 
-  h2,
+  h2 {
+    margin-block: var(--spacing-8) var(--spacing-4);
+    font-size: var(--text-title);
+    letter-spacing: var(--tracking-title);
+    line-height: var(--text-title--line-height);
+  }
+
   h3,
   h4,
   h5,
   h6 {
-    margin-block: var(--spacing-8) var(--spacing-4);
-    font-size: var(--text-heading);
-    line-height: var(--text-heading--line-height);
+    margin-block: var(--spacing-6) var(--spacing-3);
+    font-size: var(--text-subheading);
+    line-height: var(--text-subheading--line-height);
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: var(--text-body);
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    color: var(--color-page);
+    background: var(--color-accent);
   }
 
   p,
@@ -148,6 +195,7 @@
   a {
     color: var(--color-accent);
     text-decoration-line: underline;
+    text-decoration-color: var(--color-link-rule);
     text-decoration-thickness: var(--size-rule);
     text-underline-offset: 0.18em;
     transition:
@@ -158,6 +206,7 @@
 
   a:hover {
     background: var(--color-hover);
+    text-decoration-color: currentColor;
     text-decoration-thickness: var(--size-rule-strong);
   }
 
@@ -169,6 +218,24 @@
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: var(--size-focus-ring) solid var(--color-focus);
     outline-offset: var(--size-focus-offset);
+  }
+
+  :where(button, input, select, textarea) {
+    border-radius: 0;
+    accent-color: var(--color-accent);
+    transition:
+      color var(--duration-state) var(--ease-state),
+      border-color var(--duration-state) var(--ease-state),
+      background-color var(--duration-state) var(--ease-state);
+  }
+
+  :where(input, select, textarea) {
+    color: var(--color-ink-strong);
+    background-color: var(--color-page);
+  }
+
+  :where(summary) {
+    cursor: pointer;
   }
 
   :where(button, input, select, textarea):disabled {
@@ -210,6 +277,11 @@
     vertical-align: top;
   }
 
+  thead th {
+    border-block-end: var(--size-rule-strong) solid var(--color-rule-strong);
+    font-size: var(--text-label);
+  }
+
   th {
     color: var(--color-ink-strong);
     font-weight: var(--font-weight-semibold);
@@ -228,6 +300,29 @@
     max-inline-size: var(--width-reading);
   }
 
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .page-lede {
+    max-inline-size: var(--width-reading);
+    color: var(--color-ink);
+    font-size: var(--text-lede);
+  }
+
+  /* Grid-based page introductions own their spacing through gap. */
+  :where(.data-orientation, .compare-orientation) > :where(h1, p) {
+    margin-block: 0;
+  }
+
   .skip-link {
     position: fixed;
     inset-block-start: var(--spacing-2);
@@ -239,9 +334,7 @@
     background: var(--color-ink-strong);
     font-weight: var(--font-weight-semibold);
     translate: 0 calc(-100% - var(--spacing-4));
-    transition:
-      translate var(--duration-state) var(--ease-state),
-      outline-color var(--duration-state) var(--ease-state);
+    transition: outline-color var(--duration-state) var(--ease-state);
   }
 
   .skip-link:focus-visible {
@@ -249,6 +342,9 @@
   }
 
   .technical-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
     color: var(--color-ink-muted);
     font-family: var(--font-mono);
     font-size: var(--text-label);
@@ -256,6 +352,13 @@
     line-height: var(--text-label--line-height);
     letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
+  }
+
+  .technical-eyebrow::before {
+    flex: none;
+    inline-size: var(--spacing-6);
+    border-block-start: var(--size-rule-strong) solid var(--color-accent);
+    content: "";
   }
 
   .technical-term,
@@ -282,6 +385,7 @@
   .bounded-panel {
     padding: var(--spacing-6);
     border: var(--size-rule) solid var(--color-rule);
+    border-block-start: var(--size-rule-strong) solid var(--color-rule-strong);
     background: var(--color-surface);
   }
 
@@ -355,9 +459,8 @@
     [data-gate-state="verify"],
     .state-verify
   )::before {
-    border-radius: 0.1rem 0.1rem 0.5rem;
+    border-radius: 0.1rem 0.1rem 0.6rem 0.6rem;
     content: "!";
-    rotate: 45deg;
   }
 
   :where([data-state="incompatible"], [data-gate-state="blocked"], .state-incompatible) {
@@ -500,6 +603,10 @@
 @media (forced-colors: active) {
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline-color: Highlight;
+  }
+
+  .technical-eyebrow::before {
+    border-color: CanvasText;
   }
 
   .state-marker,

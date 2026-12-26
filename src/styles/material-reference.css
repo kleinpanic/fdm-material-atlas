@@ -2,8 +2,12 @@
   scroll-behavior: auto;
 }
 .material-reference__identity {
-  padding-block: var(--spacing-8);
-  border-block-end: var(--size-rule-strong) solid var(--color-ink-strong);
+  padding-block: var(--spacing-section) var(--spacing-8);
+  border-block-end: var(--size-rule-strong) solid var(--color-rule-strong);
+}
+.material-reference__identity p:last-child {
+  margin: 0;
+  color: var(--color-ink-muted);
 }
 .material-reference__layout {
   display: grid;
@@ -15,18 +19,32 @@
 .material-reference__rail {
   padding: var(--spacing-4);
   border: var(--size-rule) solid var(--color-rule);
+  border-block-start: var(--size-rule-strong) solid var(--color-rule-strong);
   background: var(--color-surface);
 }
 .material-reference__rail h2 {
-  margin-block-start: 0;
+  margin-block: 0 var(--spacing-3);
+  font-size: var(--text-subheading);
+  letter-spacing: normal;
 }
 .material-reference__rail ol {
-  padding-inline-start: var(--spacing-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.material-reference__rail li {
+  display: grid;
+  border-block-start: var(--size-rule) solid var(--color-rule);
 }
 .material-reference__rail a {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--size-target-min);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.material-reference__rail a:hover {
+  color: var(--color-ink-strong);
 }
 .material-reference__sections {
   min-inline-size: 0;
@@ -41,7 +59,9 @@
   border-block-start: 0;
 }
 @media screen {
-  .material-reference__sections > section:not(:first-child):not(:target):not(:focus-within) {
+  /* Keep the comparison form hit-testable on the first frame after a jump. */
+  .material-reference__sections
+    > section:not(:first-child):not(:target):not(:focus-within):not(#relationships) {
     content-visibility: auto;
     contain-intrinsic-block-size: auto var(--material-section-intrinsic-size);
   }
@@ -66,9 +86,6 @@
   #limitations {
     --material-section-intrinsic-size: 295px;
   }
-  #relationships {
-    --material-section-intrinsic-size: 2020px;
-  }
 }
 @media screen and (max-width: 39.999rem) {
   #thermal {
@@ -92,9 +109,6 @@
   #limitations {
     --material-section-intrinsic-size: 493px;
   }
-  #relationships {
-    --material-section-intrinsic-size: 2386px;
-  }
 }
 .material-fact-list {
   display: grid;
@@ -112,7 +126,9 @@
 .material-fact__value {
   color: var(--color-ink-strong);
   font-family: var(--font-mono);
+  font-size: var(--text-subheading);
   font-variant-numeric: tabular-nums;
+  line-height: var(--text-subheading--line-height);
 }
 .claim-evidence {
   padding-inline-start: var(--spacing-6);
@@ -160,19 +176,19 @@
   align-items: end;
   margin-block: var(--spacing-6);
   padding: var(--spacing-5);
-  border: var(--size-rule-strong) solid var(--color-ink-strong);
+  border: var(--size-rule) solid var(--color-rule-strong);
   background: var(--color-surface);
 }
 .material-compare-form label {
   grid-column: 1 / -1;
   color: var(--color-ink-strong);
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
   overflow-wrap: anywhere;
 }
 .material-compare-form select,
 .material-compare-form button {
   min-block-size: var(--size-target-min);
-  border: var(--size-rule-strong) solid var(--color-ink-strong);
+  border: var(--size-rule) solid var(--color-rule-strong);
   border-radius: 0;
   font: inherit;
 }
@@ -180,22 +196,27 @@
   min-inline-size: 0;
   inline-size: 100%;
   padding-inline: var(--spacing-3);
-  color: var(--color-ink);
-  background: var(--color-surface);
+  color: var(--color-ink-strong);
+  background: var(--color-page);
 }
 .material-compare-form button {
   padding-inline: var(--spacing-5);
+  border-color: var(--color-accent);
   color: var(--color-surface);
-  background: var(--color-ink-strong);
-  font-weight: 700;
+  background: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
+}
+.material-compare-form button:hover {
+  border-color: var(--color-ink-strong);
+  background: var(--color-ink-strong);
 }
 .material-compare-form select:focus-visible,
 .material-compare-form button:focus-visible,
 .material-related a:focus-visible,
 .material-relationships a:focus-visible {
-  outline: var(--size-rule-strong) solid var(--color-focus);
-  outline-offset: var(--spacing-1);
+  outline: var(--size-focus-ring) solid var(--color-focus);
+  outline-offset: var(--size-focus-offset);
 }
 .material-related,
 .material-relationships {
@@ -220,7 +241,7 @@
 }
 .material-return {
   padding-block: var(--spacing-8);
-  border-block-start: var(--size-rule-strong) solid var(--color-ink-strong);
+  border-block-start: var(--size-rule-strong) solid var(--color-rule-strong);
 }
 @media (max-width: 63.999rem) {
   .material-reference__layout {

@@ -10,10 +10,12 @@ The atlas supports early screening and comparison. It does not declare one mater
 
 - `/` — interactive selector and explained recommendations
 - `/materials/` — searchable material atlas
+- `/materials/#bambu` — Bambu Lab grade lookup with manufacturer settings and source links
 - `/materials/<slug>/` — one generated detail page for each material family
 - `/map/` — selected comparison, decision paths, and scientific visualizations in one workbench
 - `/compare/` — compatibility route for existing comparison links
 - `/data/` — advanced table and data explorer
+- `/data/#sheet` — all material families and attribute groups in one sheet, with CSV export
 - `/method/` — definitions, evidence, scoring method, and limitations
 
 All routes are generated as static files. Internal links support both root deployment and a GitHub Pages repository base path.

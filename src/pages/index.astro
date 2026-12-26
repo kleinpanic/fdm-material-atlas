@@ -65,6 +65,11 @@ const footerLinks = [
       Set an application goal and the process constraints your printer can meet. Results explain
       alignment points and every hard constraint that removes a material.
     </p>
+    <div class="reference-links">
+      <a href={`${materialsHref}#index`}>Browse the filament index</a>
+      <a href={`${dataHref}#sheet`}>Open the full material table</a>
+      <a href={`${materialsHref}#bambu`}>Browse Bambu Lab filaments</a>
+    </div>
     <aside class="selector-alignment-notice" aria-labelledby="selector-alignment-heading">
       <span aria-hidden="true">i</span>
       <div>
@@ -114,3 +119,25 @@ const footerLinks = [
     </div>
   </section>
 </BaseLayout>
+
+<style is:global>
+  .reference-links {
+    display: flex;
+    gap: var(--spacing-2);
+    flex-wrap: wrap;
+    margin-block-start: var(--spacing-6);
+  }
+  .reference-links a {
+    padding: 0.65rem var(--spacing-4);
+    border: 1px solid var(--color-accent);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+  }
+  .reference-links a:first-child {
+    background: var(--color-accent);
+    color: var(--color-page);
+  }
+  .reference-links a:hover {
+    text-decoration: underline;
+  }
+</style>

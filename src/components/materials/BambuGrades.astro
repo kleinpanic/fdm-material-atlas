@@ -1,0 +1,234 @@
+---
+import { grades, guide, store } from "../../features/atlas/bambu.ts";
+import { internalHref } from "../../lib/routes.ts";
+
+interface Props {
+  materials: readonly { name: string; slug: string }[];
+}
+const families = new Map(Astro.props.materials.map(({ slug, name }) => [slug, name]));
+const base = import.meta.env.BASE_URL;
+const references = new Map([
+  [
+    "PETG HF",
+    "https://store.bblcdn.com/s6/default/20423d7f839c4a66b9712508549c68b4/Bambu_PETG_HF_TDS.pdf",
+  ],
+  [
+    "Support for PA/PET",
+    "https://store.bblcdn.eu/s8/default/a515fafc99ab483092a3aaeed8e95841/Bambu_Support_for_PA_and_PET_Technical_Data_Sheet.pdf",
+  ],
+]);
+---
+
+<section id="bambu" aria-labelledby="grades-heading">
+  <p class="technical-eyebrow">Manufacturer reference · 25 Dec 2026</p>
+  <h2 id="grades-heading">Bambu Lab filaments</h2>
+  <p>
+    {grades.filter(({ shop }) => shop).length} grades from the{" "}
+    <a href="https://us.store.bambulab.com/collections/bambu-lab-3d-printer-filament">US shop</a>,
+    plus three reference entries. Select a grade for its source or a related family for broader
+    guidance.
+  </p>
+  <p>
+    Settings and heat deflection temperatures (HDT at 0.45 MPa) come from the{" "}
+    <a href={guide}>Bambu Filament Guide</a> and data sheets. Bed values are for textured PEI, and drying
+    values for a convection oven. Color does not change these settings: PLA Basic Gradient and PLA Palette
+    use the PLA Basic values. HDT measures deflection under test load. Use the product data sheet to check
+    working temperatures and printer compatibility.
+  </p>
+  <div class="grade-tools" hidden>
+    <label for="grade-search">Find a filament</label>
+    <input type="search" id="grade-search" placeholder="Try PA6, glass fiber or support" />
+    <span aria-live="polite" id="grade-count"></span>
+  </div>
+  <div class="grade-scroll" role="region" aria-label="Bambu filament specifications" tabindex="0">
+    <table>
+      <caption class="sr-only">Bambu Lab grades and print settings</caption>
+      <thead>
+        <tr>
+          {
+            [
+              "Grade ↗",
+              "Application or distinction",
+              "Nozzle °C",
+              "Bed °C",
+              "Dry before use",
+              "Nozzle options",
+              "HDT °C",
+              "Related family",
+            ].map((label) => <th scope="col">{label}</th>)
+          }
+        </tr>
+      </thead>
+      <tbody>
+        {
+          grades.map(({ name, shop, note, nozzle, bed, dry, drying, tip, hdt, family }) => (
+            <tr>
+              <th scope="row">
+                <a href={shop ? store + shop : (references.get(name) ?? guide)}>{name}</a>
+                {!shop && <small>Reference only</small>}
+              </th>
+              <td>{note}</td>
+              <td>{nozzle.join("–")}</td>
+              <td>{bed}</td>
+              <td>
+                {dry}
+                <small>{drying}</small>
+              </td>
+              <td>{tip}</td>
+              <td>{hdt ?? "Not published"}</td>
+              <td>
+                {family ? (
+                  <a href={internalHref(base, { id: "material", slug: family })}>
+                    {families.get(family)}
+                  </a>
+                ) : (
+                  "No matching guide"
+                )}
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <a href={`${internalHref(base, { id: "data" })}#sheet`}>Compare families in the full table →</a>
+</section>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>("#grade-search")!;
+  const count = document.querySelector("#grade-count")!;
+  const rows = document.querySelectorAll<HTMLTableRowElement>("#bambu tbody tr");
+  const normalize = (value: string) => value.toLowerCase().trim().replaceAll(/\s+/gu, " ");
+  const entries = Array.from(rows, (row) => ({
+    row,
+    text: normalize(Array.from(row.cells, (cell) => cell.textContent).join(" ")),
+  }));
+  function filterGrades() {
+    const terms = normalize(input.value).split(" ");
+    let visible = 0;
+    for (const { row, text } of entries) {
+      row.hidden = !terms.every((term) => text.includes(term));
+      if (!row.hidden) visible++;
+    }
+    count.textContent = visible
+      ? `${visible} of ${rows.length} entries`
+      : "No matches. Clear the search to show all grades.";
+  }
+  input.addEventListener("input", filterGrades);
+  filterGrades();
+  document.querySelector<HTMLElement>(".grade-tools")!.hidden = false;
+</script>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+    margin-block: 2rem;
+    padding-block: 1.5rem;
+    border-top: 2px solid var(--color-accent);
+    scroll-margin-top: 1rem;
+    min-width: 0;
+  }
+  h2,
+  p {
+    margin: 0;
+  }
+  h2 {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 600;
+  }
+  p {
+    max-width: 85ch;
+  }
+  .grade-tools:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  input {
+    background: var(--color-surface);
+    border: 1px solid var(--color-ink-muted);
+    padding: 0.65rem;
+    width: min(100%, 21rem);
+  }
+  span,
+  small {
+    color: var(--color-ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.825rem;
+  }
+  small {
+    display: block;
+  }
+  .grade-scroll {
+    scroll-padding-block-start: 4rem;
+    overflow: auto;
+    max-height: 65vh;
+    border: 1px solid var(--color-rule);
+  }
+  table {
+    width: 100%;
+    font-size: 0.9375rem;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  th,
+  td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    background: var(--color-surface);
+  }
+  tr:nth-child(even) > * {
+    background: var(--color-surface-subtle);
+  }
+  tbody tr:is(:hover, :focus-within) > * {
+    background: var(--color-hover);
+  }
+  th {
+    position: sticky;
+    text-align: left;
+    font-weight: 600;
+  }
+  thead th {
+    top: 0;
+    z-index: 2;
+    white-space: nowrap;
+    color: var(--color-ink-strong);
+    background: var(--color-page);
+  }
+  th:first-child {
+    left: 0;
+    min-width: 8rem;
+    border-right: 1px solid var(--color-rule);
+  }
+  thead th:first-child {
+    z-index: 3;
+  }
+  :is(th, td):not(:first-child) {
+    min-width: 5.5rem;
+  }
+  td:nth-child(2) {
+    min-width: 14rem;
+  }
+  td:nth-child(5) {
+    min-width: 8.5rem;
+  }
+  td:nth-child(6) {
+    min-width: 11rem;
+  }
+  td a {
+    scroll-margin: 0 0 1rem 13rem;
+  }
+  @media (max-width: 34rem) {
+    th:first-child {
+      left: auto;
+    }
+    td a {
+      scroll-margin-left: 1rem;
+    }
+  }
+</style>

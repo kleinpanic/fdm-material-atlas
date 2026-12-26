@@ -45,6 +45,8 @@ export type ExplorerSortKey = Readonly<{
   value?: string | number | undefined;
 }>;
 
+export type ExplorerNumericBounds = Readonly<{ min: number; max: number }>;
+
 export type ExplorerThermalMember = Readonly<{
   groupId: string;
   metric: ThermalMetricKind;
@@ -69,6 +71,8 @@ export type ExplorerValueCell = Readonly<{
   evidence: readonly ExplorerEvidenceAction[];
   searchText: readonly string[];
   sortKey: ExplorerSortKey;
+  /** Known numeric bounds, kept so exports can offer real numbers instead of display text. */
+  numeric?: ExplorerNumericBounds | undefined;
 }>;
 
 export type ExplorerThermalCell = Readonly<{
@@ -155,6 +159,15 @@ function numericValue(value: unknown): number | undefined {
   return undefined;
 }
 
+function numericBounds(value: unknown): ExplorerNumericBounds | undefined {
+  if (typeof value === "object" && value !== null && "shape" in value && value.shape === "range") {
+    const { min, max } = value as { min?: unknown; max?: unknown };
+    return typeof min === "number" && typeof max === "number" ? { min, max } : undefined;
+  }
+  const exact = numericValue(value);
+  return exact === undefined ? undefined : { min: exact, max: exact };
+}
+
 function knownValue(descriptor: DataAttributeDescriptor, material: Material): unknown {
   const result = descriptor.read(material);
   if (result.kind === "identity") return result.value;
@@ -220,6 +233,8 @@ function projectValueCell(
     ...(cell.qualification === undefined ? [] : [cell.qualification]),
     ...cell.scopeLabels,
   ];
+  const numeric =
+    descriptor.sort === "number" ? numericBounds(knownValue(descriptor, material)) : undefined;
   return {
     kind: "value",
     key: descriptor.key,
@@ -231,6 +246,7 @@ function projectValueCell(
     evidence: cell.evidence,
     searchText,
     sortKey: sortKey(descriptor, material, cell, vocabulary),
+    ...(numeric === undefined ? {} : { numeric }),
   };
 }
 

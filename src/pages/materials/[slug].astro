@@ -51,5 +51,8 @@ const footerLinks = navigation.map(({ label, href }) => ({ label, href }));
   footerLinks={footerLinks}
 >
   <MaterialReference model={model} />
-  <p class="material-return"><a href={materialsHref}>Return to the complete material atlas</a></p>
+  <p class="material-return">
+    <a href={materialsHref}>Return to the complete material atlas</a> ·
+    <a href={`${materialsHref}#index`}>Browse the filament index</a>
+  </p>
 </BaseLayout>

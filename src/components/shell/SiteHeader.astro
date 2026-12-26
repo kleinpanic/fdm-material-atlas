@@ -16,7 +16,20 @@ const { homeHref, navigation } = Astro.props;
 <header class="site-header">
   <div class="page-shell site-header__inner">
     <div class="site-identity">
-      <a class="site-identity__name" href={homeHref}>FDM Material Atlas</a>
+      <a class="site-identity__name" href={homeHref}>
+        <svg
+          class="site-identity__mark"
+          viewBox="0 0 32 32"
+          width="32"
+          height="32"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path class="site-identity__nozzle" d="M10 2h12v7l-4 5h-4l-4-5z"></path>
+          <path class="site-identity__layers" d="M13 18.5h6M8 23.5h16M3 28.5h26"></path>
+        </svg>
+        <span>FDM Material Atlas</span>
+      </a>
       <p class="site-identity__descriptor">
         Compare material behavior, process needs, and evidence.
       </p>
@@ -53,15 +66,16 @@ const { homeHref, navigation } = Astro.props;
 
 <style>
   .site-header {
-    border-block-end: var(--size-rule-strong) solid var(--color-ink-strong);
+    border-block-start: var(--size-rule-heavy) solid var(--color-accent);
+    border-block-end: var(--size-rule) solid var(--color-rule);
     background: var(--color-surface);
   }
 
   .site-header__inner {
     display: grid;
     min-inline-size: 0;
-    gap: var(--spacing-4);
-    padding-block: var(--spacing-4);
+    gap: var(--spacing-3);
+    padding-block: var(--spacing-3);
   }
 
   .site-header nav,
@@ -71,8 +85,11 @@ const { homeHref, navigation } = Astro.props;
   }
 
   .site-identity {
-    display: grid;
-    gap: var(--spacing-1);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--spacing-4);
+    min-inline-size: 0;
   }
 
   .site-identity__name {
@@ -81,23 +98,46 @@ const { homeHref, navigation } = Astro.props;
     min-inline-size: var(--size-target-min);
     min-block-size: var(--size-target-min);
     align-items: center;
+    gap: var(--spacing-3);
     color: var(--color-ink-strong);
-    font-size: var(--text-heading);
+    font-size: var(--text-subheading);
     font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-title);
+    line-height: var(--text-subheading--line-height);
     text-decoration: none;
   }
 
+  .site-identity__name:hover {
+    background: transparent;
+    color: var(--color-accent);
+  }
+
+  .site-identity__mark {
+    flex: none;
+  }
+
+  .site-identity__nozzle {
+    fill: var(--color-ink-strong);
+  }
+
+  .site-identity__layers {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-linecap: round;
+    stroke-width: 3px;
+  }
+
   .site-identity__descriptor {
-    max-inline-size: var(--width-reading);
     margin: 0;
-    color: var(--color-ink);
+    color: var(--color-ink-muted);
+    font-size: var(--text-label);
   }
 
   .site-navigation {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-1) var(--spacing-2);
+    gap: var(--spacing-1);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -108,24 +148,35 @@ const { homeHref, navigation } = Astro.props;
     align-items: center;
     min-block-size: var(--size-target-min);
     min-inline-size: var(--size-target-min);
-    padding-inline: var(--spacing-2);
+    padding-inline: var(--spacing-3);
+    border-block-end: var(--size-rule-strong) solid transparent;
+    color: var(--color-ink);
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--text-label--line-height);
+    text-decoration: none;
+  }
+
+  .site-navigation a:hover {
+    border-block-end-color: var(--color-rule-strong);
     color: var(--color-ink-strong);
-    text-decoration: underline;
-    text-underline-offset: 0.22em;
+  }
+
+  .site-navigation a[aria-current="page"] {
+    border-block-end-color: var(--color-accent);
+    box-shadow: none;
+    color: var(--color-ink-strong);
+    background: var(--color-surface-subtle);
   }
 
   .site-navigation .repository-link {
     gap: var(--spacing-1);
-    border: var(--size-rule) solid var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-page);
-    font-weight: var(--font-weight-semibold);
-    text-decoration: none;
+    border: var(--size-rule) solid var(--color-rule-strong);
+    color: var(--color-ink-strong);
   }
 
   .site-navigation .repository-link:hover {
-    border-color: var(--color-ink-strong);
-    background: var(--color-ink-strong);
+    border-color: var(--color-accent);
   }
 
   .repository-link__wide {
@@ -142,36 +193,63 @@ const { homeHref, navigation } = Astro.props;
       display: none;
     }
 
+    /* Even cells keep any number of routes aligned without horizontal scrolling. */
     .site-navigation {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--spacing-1);
+      grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
       overflow: visible;
+    }
+
+    .site-navigation li {
+      display: grid;
+      min-inline-size: 0;
     }
 
     .site-navigation a {
       justify-content: center;
       padding-inline: var(--spacing-1);
+      background: var(--color-page);
       text-align: center;
     }
   }
 
   @media (min-width: 64rem) {
     .site-header__inner {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: var(--spacing-8);
+    }
+
+    .site-identity__descriptor {
+      display: none;
     }
 
     .site-navigation {
       justify-content: flex-end;
-      gap: var(--spacing-2);
     }
+  }
 
+  @media (min-width: 80rem) {
     .repository-link__compact {
       display: none;
     }
+
     .repository-link__wide {
       display: inline;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .site-identity__nozzle {
+      fill: CanvasText;
+    }
+
+    .site-identity__layers {
+      stroke: CanvasText;
+    }
+
+    .site-navigation a[aria-current="page"] {
+      border-block-end-color: Highlight;
     }
   }
 </style>

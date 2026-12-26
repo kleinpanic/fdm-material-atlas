@@ -13,7 +13,7 @@ const { links } = Astro.props;
 
 <footer class="site-footer">
   <div class="page-shell site-footer__inner">
-    <p>
+    <p class="site-footer__caution">
       Material guidance is comparative. Check current TDS and SDS documents before safety-critical
       use.
     </p>
@@ -31,14 +31,15 @@ const { links } = Astro.props;
 
 <style>
   .site-footer {
-    border-block-start: var(--size-rule-strong) solid var(--color-ink-strong);
+    margin-block-start: var(--spacing-8);
+    border-block-start: var(--size-rule-strong) solid var(--color-rule-strong);
     background: var(--color-surface);
   }
 
   .site-footer__inner {
     display: grid;
-    gap: var(--spacing-4);
-    padding-block: var(--spacing-6);
+    gap: var(--spacing-6);
+    padding-block: var(--spacing-8);
   }
 
   .site-footer p,
@@ -46,8 +47,11 @@ const { links } = Astro.props;
     margin: 0;
   }
 
-  .site-footer p {
-    max-inline-size: var(--width-reading);
+  .site-footer__caution {
+    max-inline-size: 32rem;
+    padding-inline-start: var(--spacing-4);
+    border-inline-start: var(--size-rule-heavy) solid var(--color-accent);
+    color: var(--color-ink);
   }
 
   .site-footer ul {
@@ -63,6 +67,8 @@ const { links } = Astro.props;
     align-items: center;
     min-inline-size: var(--size-target-min);
     min-block-size: var(--size-target-min);
+    color: var(--color-ink-strong);
+    font-size: var(--text-label);
   }
 
   @media (min-width: 64rem) {

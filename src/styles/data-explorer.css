@@ -1,3 +1,9 @@
+/* During hydration the grid replaces a short loading message. Keep the fragment
+   at the top instead of anchoring the viewport to the content below the grid. */
+html:has(#sheet:target) {
+  overflow-anchor: none;
+}
+
 .data-orientation,
 .data-experience,
 .data-group-guide,
@@ -183,6 +189,134 @@
   margin-block-start: var(--spacing-2);
 }
 
+.data-sheet-invite,
+.data-sheet-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+}
+
+.data-sheet-invite p,
+.data-sheet-toolbar p {
+  flex: 1 1 18rem;
+  max-inline-size: var(--width-reading);
+  margin: 0;
+}
+
+.data-sheet-invite button,
+.data-sheet-toolbar button {
+  border: var(--size-rule) solid var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-ink-strong);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  padding-inline: var(--spacing-4);
+}
+
+.data-sheet-toolbar button:disabled {
+  border-color: var(--color-rule);
+  color: var(--color-disabled-ink);
+}
+
+.data-sheet {
+  --sheet-name-width: 13rem;
+
+  display: grid;
+  gap: var(--spacing-4);
+  min-inline-size: 0;
+}
+
+.data-sheet-scroll {
+  max-inline-size: 100%;
+  max-block-size: 80vh;
+  overflow: auto;
+  border: var(--size-rule) solid var(--color-rule);
+  /* Keep focused cells clear of the sticky names and the three header rows. */
+  scroll-padding-block-start: 12rem;
+  scroll-padding-inline-start: var(--sheet-name-width);
+}
+
+/* Separate borders: collapsed borders do not travel with sticky cells. */
+.data-sheet-scroll table {
+  inline-size: max-content;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+}
+
+.data-sheet-scroll th,
+.data-sheet-scroll td {
+  min-inline-size: 9rem;
+  max-inline-size: 18rem;
+  border-block-end: var(--size-rule) solid var(--color-rule);
+  border-inline-end: var(--size-rule) solid var(--color-rule);
+  background: var(--color-surface);
+  padding: var(--spacing-2);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.data-sheet-scroll [data-numeric] {
+  text-align: end;
+}
+
+.data-sheet-scroll thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.data-sheet-scroll thead th,
+.data-sheet-scroll thead td {
+  background: var(--color-surface-subtle);
+  color: var(--color-ink-strong);
+}
+
+.data-sheet-scroll .data-sheet-name {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  inline-size: var(--sheet-name-width);
+  min-inline-size: var(--sheet-name-width);
+  max-inline-size: var(--sheet-name-width);
+}
+
+.data-sheet-scroll .data-sheet-group > span {
+  position: sticky;
+  inset-inline-start: calc(var(--sheet-name-width) + var(--spacing-2));
+}
+
+.data-sheet-scroll thead button {
+  inline-size: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.data-sheet-scroll thead input,
+.data-sheet-scroll thead select {
+  inline-size: 100%;
+  border: var(--size-rule) solid var(--color-rule);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  padding-inline: var(--spacing-2);
+}
+
+.data-sheet-scroll tbody tr:hover > * {
+  background: var(--color-hover);
+}
+
+.data-sheet-empty > span {
+  position: sticky;
+  inset-inline-start: var(--spacing-4);
+}
+
 .data-records {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -251,10 +385,31 @@
   outline-offset: var(--size-focus-offset);
 }
 
+/* Inset so the ring is not clipped by neighbouring cells or the scroll edge. */
+.data-sheet-scroll:focus-visible,
+.data-sheet-scroll :focus-visible {
+  outline-offset: calc(-1 * var(--size-focus-ring));
+}
+
+/* A sticky header would fill most of a short viewport. */
+@media (max-height: 480px) {
+  .data-sheet-scroll {
+    scroll-padding-block-start: 0;
+  }
+
+  .data-sheet-scroll thead {
+    position: static;
+  }
+}
+
 @media (max-width: 640px) {
   .data-controls {
     grid-template-columns: minmax(0, 1fr);
     padding: var(--spacing-4);
+  }
+
+  .data-sheet {
+    --sheet-name-width: 7.5rem;
   }
 
   .data-records dl > div {
@@ -283,6 +438,7 @@
   .data-method-note,
   .data-controls,
   .data-table-overflow,
+  .data-sheet-scroll,
   .data-records article {
     border-color: CanvasText;
   }

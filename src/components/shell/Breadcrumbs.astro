@@ -32,8 +32,9 @@ const { items } = Astro.props;
 
 <style>
   .breadcrumbs {
-    padding-block: var(--spacing-4);
+    padding-block: var(--spacing-2);
     border-block-end: var(--size-rule) solid var(--color-rule);
+    font-size: var(--text-label);
   }
 
   .breadcrumbs ol {
@@ -57,6 +58,7 @@ const { items } = Astro.props;
     min-inline-size: var(--size-target-min);
     min-block-size: var(--size-target-min);
     align-items: center;
+    color: var(--color-ink);
   }
 
   .breadcrumbs li:not(:last-child)::after {
@@ -65,6 +67,7 @@ const { items } = Astro.props;
   }
 
   .breadcrumbs [aria-current="page"] {
+    box-shadow: none;
     color: var(--color-ink-strong);
     font-weight: var(--font-weight-semibold);
   }

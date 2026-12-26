@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import AxeBuilderImport from "@axe-core/playwright";
 import playwrightTest from "@playwright/test";
 import type {
   PlaywrightTestArgs,
@@ -16,9 +17,13 @@ import {
   type ExplorerState,
 } from "../../src/features/data-explorer/explore.ts";
 import { buildDataExplorerModel } from "../../src/features/data-explorer/model.ts";
+import { sheetCsv } from "../../src/features/data-explorer/sheet.ts";
 import { loadPublicAtlas } from "../../src/lib/public-atlas.ts";
 
 type Browser = PlaywrightWorkerArgs["browser"];
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const AxeBuilder = AxeBuilderImport as unknown as new (options: any) => any;
 
 const test = playwrightTest as unknown as TestType<
   PlaywrightTestArgs & PlaywrightTestOptions,
@@ -295,6 +300,128 @@ test("zero results, clear, active summary, local overflow, and invalid-state res
   await expect(alert).toContainText("No previous rows are shown.");
   await alert.getByRole("button", { name: "Reset explorer" }).click();
   await expect(page.getByRole("table")).toBeVisible();
+});
+
+test("the spreadsheet shows every attribute with sticky names, column filters, and CSV export", async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 320, height: 800 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto(`${basePath}data/`);
+    await page.getByRole("button", { name: "Open spreadsheet" }).click();
+    await expect(page.getByRole("radio", { name: "Spreadsheet" })).toBeChecked();
+    const table = page.getByRole("table");
+    await expect(table.getByRole("rowheader")).toHaveCount(model.materials.length);
+    await expect(table.getByRole("columnheader")).toHaveCount(
+      model.fields.length + model.groups.length,
+    );
+
+    const region = page.getByRole("region", { name: /^All attributes spreadsheet/u });
+    await expect(region).toBeFocused();
+    const geometry = await region.evaluate((element: HTMLElement) => {
+      element.scrollTo(1500, 600);
+      const box = element.getBoundingClientRect();
+      const name = element.querySelector("tbody .data-sheet-name")!.getBoundingClientRect();
+      const head = element.querySelector("thead")!.getBoundingClientRect();
+      return {
+        scrolled: [element.scrollLeft, element.scrollTop],
+        left: Math.abs(name.left - box.left),
+        top: Math.abs(head.top - box.top),
+        nameShare: name.width / box.width,
+        pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    expect(Math.min(...geometry.scrolled)).toBeGreaterThan(0);
+    expect(geometry.left).toBeLessThanOrEqual(2);
+    expect(geometry.top).toBeLessThanOrEqual(2);
+    expect(geometry.nameShare).toBeLessThan(0.5);
+    expect(geometry.pageOverflow).toBeLessThanOrEqual(1);
+  }
+
+  await page.getByRole("button", { name: "Density", exact: true }).click();
+  await expect(page.getByRole("columnheader", { name: "Density", exact: true })).toHaveAttribute(
+    "aria-sort",
+    "ascending",
+  );
+  await page.getByLabel("Filter Print difficulty").selectOption("Easy");
+  const expected = exploreData(model, {
+    ...defaultExplorerState(model),
+    view: "sheet",
+    columnFilters: { "print-difficulty": "Easy" },
+    sort: { field: "density", direction: "asc" },
+  });
+  await expect(page.getByRole("status")).toContainText(
+    `${expected.resultCount} materials shown in All attributes`,
+  );
+  expect(await displayedMaterialNames(page)).toEqual(expected.materials.map(({ name }) => name));
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: /^Export \d+ rows? to CSV$/u }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("fdm-material-atlas.csv");
+  expect(readFileSync((await download.path())!, "utf8")).toBe(
+    sheetCsv(expected.fields, expected.materials),
+  );
+
+  const nameFilter = page.getByLabel("Filter Material name");
+  await nameFilter.fill("no-such-material");
+  await expect(page.getByText(/^No materials match\. Change a column filter/u)).toBeVisible();
+  await expect(nameFilter).toBeFocused();
+  const axe = await new AxeBuilder({ page }).include(".data-explorer-island").analyze();
+  expect(axe.violations).toEqual([]);
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.getByRole("table").getByRole("rowheader")).toHaveCount(model.materials.length);
+  await expect(page.getByLabel("Sort field")).toHaveValue(defaultExplorerState(model).sort.field);
+  expect(
+    (await new AxeBuilder({ page }).include(".data-explorer-island").analyze()).violations,
+  ).toEqual([]);
+});
+
+test("the home link keeps the grid in view through mobile hydration", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(basePath);
+    await page.getByRole("link", { name: "Open the full material table" }).click();
+    await expect(page.getByRole("status")).toContainText("materials shown in All attributes");
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    const box = await page.locator(".data-sheet-scroll").boundingBox();
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+    expect(box!.y).toBeLessThan(422);
+  }
+});
+
+test("the #sheet link opens the sheet on load and on later navigation", async ({ page }) => {
+  const sheet = page.getByRole("region", { name: /^All attributes spreadsheet/u });
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("about:blank");
+    await page.goto(`${basePath}data/#sheet`);
+    await expect(sheet.getByRole("rowheader")).toHaveCount(model.materials.length);
+    await expect(sheet).toBeInViewport();
+  }
+
+  await page.goto("about:blank");
+  await page.goto(`${basePath}data/`);
+  await expect(page.getByRole("table")).toHaveCount(1);
+  await expect(sheet).toHaveCount(0);
+  await page.evaluate(() => {
+    window.location.hash = "sheet";
+  });
+  await expect(sheet).toBeVisible();
+  await page.getByRole("radio", { name: "Table" }).check();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: "Table" })).toBeFocused();
+  await expect(page.getByRole("link", { name: "Browse Bambu Lab filaments" })).toHaveAttribute(
+    "href",
+    `${basePath}materials/#bambu`,
+  );
 });
 
 test("an aborted island chunk leaves truthful static orientation without a stale interactive claim", async ({

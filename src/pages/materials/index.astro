@@ -1,5 +1,7 @@
 ---
 import { AtlasIsland } from "../../features/atlas/AtlasIsland.tsx";
+import BambuGrades from "../../components/materials/BambuGrades.astro";
+import FilamentIndex from "../../components/materials/FilamentIndex.astro";
 import { buildAtlasPageModel } from "../../features/atlas/model.ts";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { loadPublicAtlas } from "../../lib/public-atlas.ts";
@@ -51,7 +53,13 @@ const footerLinks = [
       matter to your printer and use case.
     </p>
     <p class="atlas-count">
-      <strong>{pageModel.rows.length}</strong> material families in this reference.
+      <strong>{pageModel.rows.length}</strong> material families with selection guidance.
+    </p>
+    <p>
+      <a href="#index">Browse the cross-brand filament index</a> ·
+      <a href={`${dataHref}#sheet`}>Compare families in the full table</a> · <a href="#bambu"
+        >Search Bambu Lab filaments</a
+      >
     </p>
   </header>
 
@@ -64,6 +72,8 @@ const footerLinks = [
     <AtlasIsland pageModel={pageModel} client:load />
   </section>
 
+  <FilamentIndex />
+  <BambuGrades materials={atlas.materials} />
   <aside class="atlas-limitations" aria-labelledby="atlas-limitations-heading">
     <h2 id="atlas-limitations-heading">Use these records as selection guidance</h2>
     <p>

@@ -183,7 +183,7 @@ test("the decision map and repository action reflow without document overflow", 
     page.getByRole("link", { name: "View source on GitHub (opens in a new tab)" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Trace material choices through properties and process gates",
+    "Compare materials, then trace the engineering tradeoffs",
   );
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

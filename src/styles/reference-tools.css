@@ -1,5 +1,5 @@
 .reference-tool {
-  padding-block: var(--spacing-8) var(--spacing-12);
+  padding-block: var(--spacing-section) var(--spacing-12);
 }
 
 .reference-intro {
@@ -8,7 +8,12 @@
 }
 
 .reference-intro h1 {
-  margin-block: var(--spacing-2) var(--spacing-4);
+  margin-block: 0 var(--spacing-6);
+}
+
+.reference-intro > p:not([class]) {
+  max-inline-size: var(--width-reading);
+  font-size: var(--text-lede);
 }
 
 .reference-actions {
@@ -21,10 +26,16 @@
 .reference-actions a {
   display: inline-flex;
   align-items: center;
-  min-block-size: 2.75rem;
+  min-block-size: var(--size-target-min);
   padding-inline: var(--spacing-4);
   border: var(--size-rule) solid var(--color-rule-strong);
+  color: var(--color-ink-strong);
   font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.reference-actions a:hover {
+  border-color: var(--color-accent);
 }
 
 .table-frame {

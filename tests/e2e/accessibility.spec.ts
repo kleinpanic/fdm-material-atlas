@@ -71,7 +71,9 @@ test("focus indicators, target sizes, and declared foreground pairs meet the UI 
   const action = page.getByRole("button", { name: "View recommendations" });
   await expect(action).toBeEnabled();
   await action.focus();
-  const actionContract = await action.evaluate((element: HTMLElement) => {
+  const actionContract = await action.evaluate(async (element: HTMLElement) => {
+    // Hydration enables the button with a color fade. Measure the settled colors.
+    await Promise.all(element.getAnimations().map((animation) => animation.finished));
     const style = getComputedStyle(element);
     const rect = element.getBoundingClientRect();
     return {

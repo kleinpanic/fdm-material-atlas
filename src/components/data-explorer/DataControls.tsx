@@ -6,11 +6,19 @@ import {
   FACT_STATE_PRESENTATION,
 } from "../../lib/presentation/labels.ts";
 import {
+  changeExplorerView,
   EXPLORER_QUERY_MAX_LENGTH,
+  visibleFields,
   type ExplorerState,
   type ExplorerSortableField,
 } from "../../features/data-explorer/explore.ts";
 import type { DataExplorerModel } from "../../features/data-explorer/model.ts";
+
+const VIEW_LABELS = {
+  sheet: "Spreadsheet",
+  table: "Table",
+  records: "Material records",
+} as const;
 
 export const FACT_STATE_OPTIONS = [
   "known",
@@ -38,10 +46,8 @@ type Props = Readonly<{
 
 export function DataControls({ model, state, onChange, onInvalid, onClear }: Props) {
   const group = model.groups.find(({ key }) => key === state.group)!;
-  const sortable = group.fieldKeys.flatMap((key) => {
-    const field = model.fields.find((candidate) => candidate.key === key);
-    return field !== undefined && field.sort !== "none" ? [field] : [];
-  });
+  const isSheet = state.view === "sheet";
+  const sortable = visibleFields(model, state).filter(({ sort }) => sort !== "none");
   const updateGroup = (value: string) => {
     const next = model.groups.find(({ key }) => key === value);
     if (!next) return onInvalid();
@@ -103,6 +109,7 @@ export function DataControls({ model, state, onChange, onInvalid, onClear }: Pro
         <span>Attribute group</span>
         <select
           value={state.group}
+          disabled={isSheet}
           onChange={(event: JSX.TargetedEvent<HTMLSelectElement>) =>
             updateGroup(event.currentTarget.value)
           }
@@ -118,7 +125,7 @@ export function DataControls({ model, state, onChange, onInvalid, onClear }: Pro
         <span>Exact named thermal metric</span>
         <select
           value={state.thermalMetric}
-          disabled={state.group !== "identity-thermal"}
+          disabled={!isSheet && state.group !== "identity-thermal"}
           onChange={(event: JSX.TargetedEvent<HTMLSelectElement>) =>
             updateMetric(event.currentTarget.value)
           }
@@ -180,7 +187,7 @@ export function DataControls({ model, state, onChange, onInvalid, onClear }: Pro
       </label>
       <fieldset>
         <legend>View</legend>
-        {(["table", "records"] as const).map((view) => (
+        {(["sheet", "table", "records"] as const).map((view) => (
           <label key={view}>
             <input
               type="radio"
@@ -189,11 +196,11 @@ export function DataControls({ model, state, onChange, onInvalid, onClear }: Pro
               checked={state.view === view}
               onChange={(event: JSX.TargetedEvent<HTMLInputElement>) =>
                 event.currentTarget.value === view
-                  ? onChange((current) => ({ ...current, view }))
+                  ? onChange((current) => changeExplorerView(model, current, view))
                   : onInvalid()
               }
             />
-            {view === "table" ? "Table" : "Material records"}
+            {VIEW_LABELS[view]}
           </label>
         ))}
       </fieldset>
@@ -224,15 +231,15 @@ export function DataControls({ model, state, onChange, onInvalid, onClear }: Pro
         <dl>
           <div>
             <dt>Group</dt>
-            <dd>{group.label}</dd>
+            <dd>{isSheet ? "All attributes" : group.label}</dd>
           </div>
           <div>
             <dt>Results</dt>
-            <dd>Updated below</dd>
+            <dd>{isSheet ? "Updated above" : "Updated below"}</dd>
           </div>
           <div>
             <dt>Presentation</dt>
-            <dd>{state.view === "table" ? "Table" : "Material records"}</dd>
+            <dd>{VIEW_LABELS[state.view]}</dd>
           </div>
         </dl>
       </section>
