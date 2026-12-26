@@ -1,7 +1,8 @@
 /** @jsxImportSource preact */
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 
 import {
+  changeExplorerView,
   defaultExplorerState,
   type ExplorerState,
   type ExplorerSortableField,
@@ -11,6 +12,7 @@ import type { DataExplorerPayload } from "../../features/data-explorer/payload.t
 import { safeExplore } from "../../features/data-explorer/safe-explore.ts";
 import { DataControls } from "./DataControls.tsx";
 import { DataRecords } from "./DataRecords.tsx";
+import { DataSheet } from "./DataSheet.tsx";
 import { DataTable } from "./DataTable.tsx";
 
 type Props = Readonly<{ payload: DataExplorerPayload }>;
@@ -52,6 +54,11 @@ async function decodeDataExplorerModel(gzipBase64: string): Promise<DataExplorer
   return JSON.parse(new TextDecoder().decode(bytes)) as DataExplorerModel;
 }
 
+/** True when the page was opened through its /data/#sheet link. */
+function spreadsheetIsTarget(): boolean {
+  return document.querySelector("#sheet:target") !== null;
+}
+
 function ExplorerStatus({ message }: Readonly<{ message: string }>) {
   return (
     <p role="status" aria-live="polite" aria-atomic="true">
@@ -77,7 +84,10 @@ export function DataExplorerIsland({ payload }: Props) {
       .then((decoded) => {
         if (!active) return;
         setModel(decoded);
-        setRawState(defaultExplorerState(decoded));
+        const initial = defaultExplorerState(decoded);
+        setRawState(
+          spreadsheetIsTarget() ? changeExplorerView(decoded, initial, "sheet") : initial,
+        );
         setAnnouncement(`${decoded.materials.length} materials available.`);
       })
       .catch(() => {
@@ -88,6 +98,27 @@ export function DataExplorerIsland({ payload }: Props) {
       active = false;
     };
   }, [payload.gzipBase64]);
+
+  const sheetRegion = useRef<HTMLDivElement>(null);
+  const focusSheet = useRef(false);
+  useEffect(() => {
+    // The "Open spreadsheet" button unmounts on use, so hand its focus to the grid.
+    if (!focusSheet.current || sheetRegion.current === null) return;
+    focusSheet.current = false;
+    sheetRegion.current.focus();
+  }, [result]);
+
+  useEffect(() => {
+    if (model === null) return;
+    const openLinkedSheet = () => {
+      if (!spreadsheetIsTarget()) return;
+      setRawState((previous: unknown) =>
+        changeExplorerView(model, safeExplore(model, previous).state, "sheet"),
+      );
+    };
+    window.addEventListener("hashchange", openLinkedSheet);
+    return () => window.removeEventListener("hashchange", openLinkedSheet);
+  }, [model]);
 
   useEffect(() => {
     if (result === null) return;
@@ -115,6 +146,10 @@ export function DataExplorerIsland({ payload }: Props) {
   const current = result.state;
 
   const clear = () => {
+    if (current.view === "sheet") {
+      setRawState({ ...defaultExplorerState(model), group: current.group, view: "sheet" });
+      return;
+    }
     const group = model.groups.find(({ key }) => key === current.group)!;
     const field = group.fieldKeys.flatMap((key) => {
       const candidate = model.fields.find((item) => item.key === key);
@@ -126,9 +161,52 @@ export function DataExplorerIsland({ payload }: Props) {
       sort: { field: field.key as ExplorerSortableField, direction: "asc" },
     });
   };
+  const update = (change: (state: ExplorerState) => ExplorerState) =>
+    setRawState((previous: unknown) => change(safeExplore(model, previous).state));
+  const sortBy = (field: ExplorerSortableField) =>
+    setRawState({
+      ...current,
+      sort: {
+        field,
+        direction:
+          current.sort.field === field && current.sort.direction === "asc" ? "desc" : "asc",
+      },
+    });
 
   return (
     <div class="data-explorer-island">
+      {current.view !== "sheet" && (
+        <div class="data-sheet-invite">
+          <p>
+            <strong>Want everything in one grid?</strong> The spreadsheet shows every material and
+            attribute together, with column filters and CSV export.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              focusSheet.current = true;
+              update((state) => changeExplorerView(model, state, "sheet"));
+            }}
+          >
+            Open spreadsheet
+          </button>
+        </div>
+      )}
+      {/* First, so a link to #sheet lands on the grid instead of the filter form. */}
+      {result.kind === "exploration" && current.view === "sheet" && (
+        <DataSheet
+          model={model}
+          result={result}
+          regionRef={sheetRegion}
+          onSort={sortBy}
+          onFilter={(field, value) =>
+            update((state) => ({
+              ...state,
+              columnFilters: { ...state.columnFilters, [field]: value },
+            }))
+          }
+        />
+      )}
       <DataControls
         model={model}
         state={current}
@@ -147,25 +225,13 @@ export function DataExplorerIsland({ payload }: Props) {
             Reset explorer
           </button>
         </section>
-      ) : result.resultCount === 0 ? (
+      ) : current.view === "sheet" ? null : result.resultCount === 0 ? (
         <section class="data-no-results">
           <h2>No materials match</h2>
           <p>Clear one or more filters to restore results.</p>
         </section>
       ) : current.view === "table" ? (
-        <DataTable
-          result={result}
-          onSort={(field) =>
-            setRawState({
-              ...current,
-              sort: {
-                field,
-                direction:
-                  current.sort.field === field && current.sort.direction === "asc" ? "desc" : "asc",
-              },
-            })
-          }
-        />
+        <DataTable result={result} onSort={sortBy} />
       ) : (
         <DataRecords result={result} />
       )}

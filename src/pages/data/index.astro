@@ -50,6 +50,9 @@ const footerLinks = navigation.map(({ label, href }) => ({ label, href }));
         >{model.fields.length}</strong
       > registered attributes
     </p>
+    <p>
+      <a href={`${materialsHref}#bambu`}>Browse Bambu Lab filaments</a>
+    </p>
     <aside class="data-thermal-caution" aria-label="Thermal comparison caution">
       <strong>Named thermal tests are not directly interchangeable.</strong>
       Practical service guidance, Tg, HDT, Vicat softening temperature, melting point, and other named
@@ -57,7 +60,7 @@ const footerLinks = navigation.map(({ label, href }) => ({ label, href }));
     </aside>
   </header>
 
-  <section class="data-experience" aria-label="Complete material data explorer">
+  <section id="sheet" class="data-experience" aria-label="Complete material data explorer">
     <noscript
       ><p class="data-noscript">
         Interactive filters and the complete attribute table require JavaScript. Material counts,
@@ -70,8 +73,8 @@ const footerLinks = navigation.map(({ label, href }) => ({ label, href }));
   <section class="data-group-guide" aria-labelledby="data-group-guide-heading">
     <h2 id="data-group-guide-heading">Attribute group guide</h2>
     <p>
-      Choose one group at a time to keep the table readable. Every registered attribute remains
-      available.
+      The table and record views show one group at a time. The spreadsheet view shows all of them
+      together.
     </p>
     <ol>
       {

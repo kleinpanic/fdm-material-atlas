@@ -24,6 +24,11 @@ describe("data page source contract", () => {
     expect(page).toMatch(/<noscript\b/u);
   });
 
+  it("offers a spreadsheet anchor and a link to the Bambu Lab grades", () => {
+    expect(page.match(/id="sheet"/gu)).toHaveLength(1);
+    expect(page).toContain("${materialsHref}#bambu");
+  });
+
   it("imports only local styles and performs no runtime request or raw HTML rendering", () => {
     expect(page).toContain("../../styles/data-explorer.css");
     expect(page).not.toMatch(
@@ -38,7 +43,16 @@ describe("data page source contract", () => {
     expect(styles).toContain("@media (min-width: 1024px)");
     expect(styles).toContain(".data-records");
     expect(styles).not.toContain("text-overflow: ellipsis");
-    expect(styles).not.toContain("position: sticky");
+  });
+
+  it("limits sticky names and headers to the spreadsheet's own scroll area", () => {
+    const sticky = [...styles.matchAll(/([^{}]+)\{[^{}]*position:\s*sticky/gu)].map(
+      ([, selector]) => selector!.trim(),
+    );
+    expect(sticky.length).toBeGreaterThan(0);
+    expect(sticky.every((selector) => selector.includes(".data-sheet-"))).toBe(true);
+    expect(styles).toMatch(/\.data-sheet-scroll\s*\{[^}]*overflow:\s*auto/su);
+    expect(styles).toMatch(/\.data-sheet-scroll\s*\{[^}]*scroll-padding-block-start:\s*12rem/su);
   });
 
   it("keeps focus, reduced-motion, and forced-color behavior explicit", () => {

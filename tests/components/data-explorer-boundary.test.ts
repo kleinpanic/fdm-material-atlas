@@ -81,4 +81,20 @@ describe("data explorer component boundary", () => {
     expect(island).toContain("result.resultCount === 0");
     expect(island).toContain("No materials match");
   });
+
+  it("keeps the spreadsheet stateless and its filters mounted at zero results", () => {
+    const island = source("../../src/components/data-explorer/DataExplorerIsland.tsx");
+    const sheet = source("../../src/components/data-explorer/DataSheet.tsx");
+    expect(sheet).not.toMatch(
+      /useState|safeExplore|exploreData|fetch\s*\(|dangerouslySetInnerHTML/u,
+    );
+    expect(island).toMatch(/current\.view === "sheet" \? null : result\.resultCount === 0/u);
+    expect(island.indexOf("<DataSheet")).toBeLessThan(island.indexOf("<DataControls"));
+    expect(island).toContain("sheetRegion.current.focus()");
+    expect(island).toContain('group: current.group, view: "sheet" });');
+    expect(sheet).toContain("ref={regionRef}");
+    expect(sheet).toContain("aria-sort");
+    expect(sheet).toContain('scope="row"');
+    expect(sheet).toContain("tabIndex={0}");
+  });
 });

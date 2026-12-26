@@ -1,5 +1,6 @@
 import type { EvidenceScope } from "../../data/schema/evidence.ts";
 import { EVIDENCE_SCOPE_ORDER } from "../../lib/presentation/labels.ts";
+import { matchesColumnFilter } from "./sheet.ts";
 import type { MaterialSemanticKey } from "../materials/claim-registry.ts";
 import type { DataAttributeGroupKey } from "./contracts.ts";
 import type {
@@ -12,7 +13,9 @@ import type {
   ExplorerThermalCell,
 } from "./model.ts";
 
-export type ExplorerView = "table" | "records";
+/** "sheet" shows every registered attribute at once; the other views show one group. */
+export type ExplorerView = "table" | "records" | "sheet";
+export type ExplorerColumnFilters = Readonly<Partial<Record<MaterialSemanticKey, string>>>;
 export type ExplorerSortDirection = "asc" | "desc";
 export type ExplorerSortableField = Exclude<MaterialSemanticKey, "thermal-value">;
 
@@ -23,6 +26,8 @@ export type ExplorerState = Readonly<{
   factState: "all" | ExplorerFactState;
   evidenceScope: "all" | EvidenceScope;
   view: ExplorerView;
+  /** Per-column filters, applied in the sheet view only. */
+  columnFilters: ExplorerColumnFilters;
   sort: Readonly<{ field: ExplorerSortableField; direction: ExplorerSortDirection }>;
 }>;
 
@@ -87,6 +92,7 @@ export function defaultExplorerState(model: DataExplorerModel): ExplorerState {
     factState: "all",
     evidenceScope: "all",
     view: "table",
+    columnFilters: {},
     sort: { field: firstSortable.key as ExplorerSortableField, direction: "asc" },
   });
 }
@@ -97,6 +103,52 @@ function hasExactKeys(value: Record<string, unknown>, expected: readonly string[
     keys.length === expected.length &&
     keys.every((key, index) => key === [...expected].sort()[index])
   );
+}
+
+function validateColumnFilters(model: DataExplorerModel, input: unknown): ExplorerColumnFilters {
+  if (typeof input !== "object" || input === null || Array.isArray(input))
+    fail("EXPLORER_STATE_INVALID");
+  const entries = Object.entries(input);
+  for (const [key, value] of entries) {
+    if (
+      !model.fields.some((field) => field.key === key) ||
+      typeof value !== "string" ||
+      value.length > EXPLORER_QUERY_MAX_LENGTH
+    )
+      fail("EXPLORER_STATE_INVALID");
+  }
+  return Object.fromEntries(entries);
+}
+
+/** Fields the current view shows, in registry order. */
+export function visibleFields(
+  model: DataExplorerModel,
+  state: Pick<ExplorerState, "view" | "group">,
+): readonly ExplorerField[] {
+  if (state.view === "sheet") return model.fields;
+  const group =
+    model.groups.find(({ key }) => key === state.group) ?? fail("EXPLORER_MODEL_INVALID");
+  return group.fieldKeys.map(
+    (key) => model.fields.find((field) => field.key === key) ?? fail("EXPLORER_MODEL_INVALID"),
+  );
+}
+
+/** Switch view, dropping only the settings the destination view cannot show. */
+export function changeExplorerView(
+  model: DataExplorerModel,
+  state: ExplorerState,
+  view: ExplorerView,
+): ExplorerState {
+  const fields = visibleFields(model, { view, group: state.group });
+  const sortable = fields.filter(({ sort }) => sort !== "none");
+  const keepsSort = sortable.some(({ key }) => key === state.sort.field);
+  const first = sortable[0] ?? fail("EXPLORER_MODEL_INVALID");
+  return {
+    ...state,
+    view,
+    thermalMetric: fields.some(({ key }) => key === "thermal-metric") ? state.thermalMetric : "all",
+    sort: keepsSort ? state.sort : { field: first.key as ExplorerSortableField, direction: "asc" },
+  };
 }
 
 function validateState(model: DataExplorerModel, input: unknown): ExplorerState {
@@ -111,6 +163,7 @@ function validateState(model: DataExplorerModel, input: unknown): ExplorerState 
       "factState",
       "evidenceScope",
       "view",
+      "columnFilters",
       "sort",
     ])
   ) {
@@ -140,7 +193,9 @@ function validateState(model: DataExplorerModel, input: unknown): ExplorerState 
   ) {
     fail("EXPLORER_STATE_INVALID");
   }
-  if (state.view !== "table" && state.view !== "records") fail("EXPLORER_STATE_INVALID");
+  if (state.view !== "table" && state.view !== "records" && state.view !== "sheet")
+    fail("EXPLORER_STATE_INVALID");
+  const columnFilters = validateColumnFilters(model, state.columnFilters);
   if (typeof state.sort !== "object" || state.sort === null || Array.isArray(state.sort))
     fail("EXPLORER_STATE_INVALID");
   const sort = state.sort as Record<string, unknown>;
@@ -151,7 +206,8 @@ function validateState(model: DataExplorerModel, input: unknown): ExplorerState 
     fail("EXPLORER_STATE_INVALID");
   }
   const field = model.fields.find(({ key }) => key === sort.field);
-  if (field === undefined || !group.fieldKeys.includes(field.key) || field.sort === "none")
+  if (field === undefined || field.sort === "none") fail("EXPLORER_STATE_INVALID");
+  if (state.view !== "sheet" && !group.fieldKeys.includes(field.key))
     fail("EXPLORER_STATE_INVALID");
   return {
     query: state.query,
@@ -160,6 +216,7 @@ function validateState(model: DataExplorerModel, input: unknown): ExplorerState 
     factState: state.factState as ExplorerState["factState"],
     evidenceScope: state.evidenceScope as ExplorerState["evidenceScope"],
     view: state.view,
+    columnFilters,
     sort: { field: field.key as ExplorerSortableField, direction: sort.direction },
   };
 }
@@ -245,14 +302,20 @@ export function exploreData(model: DataExplorerModel, input: unknown): ExplorerS
   const needle = normalizeSearch(state.query.trim());
   const group =
     model.groups.find(({ key }) => key === state.group) ?? fail("EXPLORER_MODEL_INVALID");
-  const fields = group.fieldKeys.map(
-    (key) => model.fields.find((field) => field.key === key) ?? fail("EXPLORER_MODEL_INVALID"),
-  );
+  const fields = visibleFields(model, state);
+  const columnFilters =
+    state.view === "sheet"
+      ? fields.flatMap((field) => {
+          const value = state.columnFilters[field.key]?.trim() ?? "";
+          return value === "" ? [] : [{ field, value }];
+        })
+      : [];
 
   const materials = model.materials
     .flatMap((material): readonly ExploredMaterial[] => {
-      let cells = group.fieldKeys.map(
-        (key) => material.cells.find((cell) => cell.key === key) ?? fail("EXPLORER_MODEL_INVALID"),
+      let cells = fields.map(
+        ({ key }) =>
+          material.cells.find((cell) => cell.key === key) ?? fail("EXPLORER_MODEL_INVALID"),
       );
       if (state.thermalMetric !== "all") {
         const hasMetric = cells.some(
@@ -285,6 +348,13 @@ export function exploreData(model: DataExplorerModel, input: unknown): ExplorerS
         !cells.some(({ scopes }) => scopes.includes(state.evidenceScope as EvidenceScope))
       )
         return [];
+      if (
+        !columnFilters.every(({ field, value }) => {
+          const cell = cells.find(({ key }) => key === field.key);
+          return cell !== undefined && matchesColumnFilter(field, cell, value);
+        })
+      )
+        return [];
       return [
         {
           id: material.id,
@@ -298,12 +368,19 @@ export function exploreData(model: DataExplorerModel, input: unknown): ExplorerS
         },
       ];
     })
-    .sort((left, right) => compareRows(left, right, state.sort.field, state.sort.direction));
+    .sort((left, right) => {
+      // Grouped tables retain the curated atlas order. The sheet sorts the displayed names.
+      if (state.view === "sheet" && state.sort.field === "material-name") {
+        const byName = left.name.localeCompare(right.name, "en");
+        return state.sort.direction === "asc" ? byName : -byName;
+      }
+      return compareRows(left, right, state.sort.field, state.sort.direction);
+    });
 
   return deepFreeze({
     kind: "exploration",
     state,
-    group: { key: group.key, label: group.label },
+    group: { key: group.key, label: state.view === "sheet" ? "All attributes" : group.label },
     fields,
     materials,
     resultCount: materials.length,
