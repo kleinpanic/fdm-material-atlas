@@ -62,11 +62,12 @@ it("keeps distinct chemistries and specialist equipment visible", () => {
   expect(index.get("PET-GF")?.slug).toBeNull();
 });
 
-it("gives every entry sourced settings and reports drying gaps explicitly", () => {
+it("gives every entry sourced settings and leaves no drying gaps", () => {
   for (const { settings } of filaments) {
     expect(settings.product).not.toBe("");
     expect(settings.nozzle).toMatch(/\d/u);
     expect(settings.bed).not.toBe("");
+    expect(settings.drying).toMatch(/\d+ °C|^Not needed/u);
     for (const [, low, high] of `${settings.nozzle} ${settings.bed}`.matchAll(/(\d+)–(\d+)/gu)) {
       expect(Number(low)).toBeLessThan(Number(high));
     }
@@ -74,14 +75,4 @@ it("gives every entry sourced settings and reports drying gaps explicitly", () =
   const settings = new Map(filaments.map((row) => [row.name, row.settings]));
   expect(settings.get("PLA")).toMatchObject({ nozzle: "190–230", bed: "55–65", hdt: 57 });
   expect(settings.get("PEEK")).toMatchObject({ product: "ThermaX PEEK", nozzle: "400–480" });
-  expect(filaments.filter((row) => row.settings.drying === null).map((row) => row.name)).toEqual([
-    "COC",
-    "EVA",
-    "Flexible PLA",
-    "MABS",
-    "PCL",
-    "PK-based",
-    "SBS",
-    "TPC / TPEE",
-  ]);
 });

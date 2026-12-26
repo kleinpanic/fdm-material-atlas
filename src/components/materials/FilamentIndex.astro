@@ -24,7 +24,8 @@ const kinds = [...new Set(filaments.map((row) => row.kind))].sort();
   </p>
   <p>
     Settings are the maker’s starting values for the product named in each entry. Color changes
-    within that product keep the same settings. Other brands and grades can differ.
+    within that product keep the same settings. Other brands and grades can differ. A name in
+    brackets marks a drying value taken from another product or resin of the same material.
   </p>
   <div class="filters" hidden>
     <label
@@ -97,7 +98,7 @@ const kinds = [...new Set(filaments.map((row) => row.kind))].sort();
             </div>
             <div>
               <dt>Drying</dt>
-              <dd>{settings.drying ?? "Not listed by maker"}</dd>
+              <dd>{settings.drying}</dd>
             </div>
             {settings.hdt && (
               <div>

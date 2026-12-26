@@ -183,5 +183,27 @@ Main sources: [3DXTech drying](https://www.3dxtech.com/blogs/featured/how-to-dry
 [Spectrum drying](https://spectrumfilaments.com/en/filament-drying/),
 [Prusa drying](https://help.prusa3d.com/article/drying-filament_332086) and the listed product pages.
 
-No maker drying value was found for COC, EVA, flexible PLA, MABS, PCL, PK-based, SBS or TPC.
-These show "Not listed by maker".
+Drying values not published by the listed maker come from:
+
+- SBS: [Styrolux](https://www.campusplastics.com/campus/en/datasheet/Styrolux%C2%AE+693D/Styrolution+Group+GmbH/654/3150fd03/US)
+- COC: [TOPAS](https://topas.com/wp-content/uploads/2026/11/TOPAS-Brochure-EN-202611.pdf), section 6.2.2
+- PK-based: [POKETONE](https://www.poketone.com/download/guidebookEn/PK%20Technical%20Guidebook.pdf), section 7.2.4
+- Flexible PLA: [3D META](https://cdn.shopify.com/s/files/1/0763/2263/6060/files/Flexible_PLA_Technical_Data_Sheet_v1.pdf)
+- PCL: [SUNLU](https://www.sunlu.com/wiki/general-filament)
+- MABS: [Terlux 2802](https://eshop.ineos-styrolution.com/Product/Terlux_Terlux-2802_SKU401500230853.html)
+- EVA: [ELVAX](https://dow.com/content/dam/dcc/documents/914/914-564-01-elvax-ethylene-vinyl-acetate-resins-extrusion-guide.pdf)
+- TPC: [JuggerBot 3D](https://juggerbot3d.com/wp-content/uploads/2020/02/End-of-arm-Tooling-Case-Study_JB3D-Site.pdf), printed with ID2045
+
+Resin sheets for Arnitel list 100 °C in a desiccant dryer; that is for loose pellets and can
+deform a spool. TM3D lists two PLA Flex ranges; the index uses its dedicated
+[print guide](https://tm3dfilament.com/blogs/datasheets/pla-flex). 3DXTech publishes only HDT for
+ESD-PCTG, so the entry labels its other values as MAX-G PCTG.
+
+## Local publication guard
+
+`npm run release:local:pre` and `release:local:post` predate GitHub merges. Their repository
+guard requires every commit to have the maintainer as author and committer, so squash merges and
+Dependabot commits on `main` fail it. Publishing does not use it: merge a pull request after the
+required checks pass, and the Pages workflow deploys `main`. Do not rewrite public history to
+satisfy the guard. `FDM_PUBLICATION_SENSITIVE_FILE` is a private list of exact strings
+for that local release check only; never commit it.
