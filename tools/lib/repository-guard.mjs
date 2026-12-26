@@ -162,11 +162,21 @@ async function inspectHistory(repositoryRoot, configuredName, configuredEmail) {
   const head = await runGit(repositoryRoot, ["rev-parse", "--verify", "HEAD"], {
     allowFailure: true,
   });
-  const revisions = await runGit(repositoryRoot, [
-    "rev-list",
-    "--all",
-    ...(head.ok ? ["HEAD"] : []),
-  ]);
+  const headArgs = head.ok ? ["HEAD"] : ["--all"];
+  // Published history on origin/main is the trusted baseline: GitHub squash
+  // merges make GitHub the committer and Dependabot the author of bump
+  // commits there, and older commits predate this guard. The identity and
+  // attribution invariants apply to commits beyond that baseline, which is
+  // every commit reachable from HEAD when no baseline ref exists.
+  const baseline = await runGit(
+    repositoryRoot,
+    ["rev-parse", "--verify", "-q", "refs/remotes/origin/main"],
+    { allowFailure: true },
+  );
+  const allRevisions = await runGit(repositoryRoot, ["rev-list", ...headArgs]);
+  const revisions = baseline.ok
+    ? await runGit(repositoryRoot, ["rev-list", ...headArgs, "^refs/remotes/origin/main"])
+    : allRevisions;
   const hashes = splitLines(revisions.stdout);
   let identityMatches = true;
   let attributionAllowed = true;
@@ -207,7 +217,11 @@ async function inspectHistory(repositoryRoot, configuredName, configuredEmail) {
     }
   }
 
-  return { commitCount: hashes.length, identityMatches, attributionAllowed };
+  return {
+    commitCount: splitLines(allRevisions.stdout).length,
+    identityMatches,
+    attributionAllowed,
+  };
 }
 
 async function assertRawHistoryState(repositoryRoot) {

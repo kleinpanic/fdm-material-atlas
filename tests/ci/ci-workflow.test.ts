@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import { verifyWorkflowContracts } from "../../tools/verify-workflow-contracts.mjs";
 
 const CHECKOUT_SHA = "3d3c42e5aac5ba805825da76410c181273ba90b1";
-const SETUP_NODE_SHA = "820762786026740c76f36085b0efc47a31fe5020";
-const UPLOAD_ARTIFACT_SHA = "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a";
+const SETUP_NODE_SHA = "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce";
+const UPLOAD_ARTIFACT_SHA = "cf430e030ddbb5b0abf93d22962f4752f3646cd9";
 const workflow = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
 
 function count(pattern: RegExp): number {
@@ -26,7 +26,7 @@ function expectReadOnlyCheckoutJob(name: string): void {
   expect(source).toMatch(/^    permissions:\n      contents: read$/mu);
   expect(source).toContain(`uses: actions/checkout@${CHECKOUT_SHA} # v7.0.1`);
   expect(source).toMatch(/persist-credentials: false/u);
-  expect(source).toContain(`uses: actions/setup-node@${SETUP_NODE_SHA} # v7.0.0`);
+  expect(source).toContain(`uses: actions/setup-node@${SETUP_NODE_SHA} # v7.2.0`);
   expect(source).toMatch(/node-version: 22\.24\.0/u);
   expect(source).toMatch(/cache: npm\n          cache-dependency-path: package-lock\.json/u);
   expect(source).toContain("npm ci --ignore-scripts --no-audit --no-fund");
@@ -121,7 +121,7 @@ describe("production CI workflow contract", () => {
 
   it("retains only short-lived failure diagnostics and never promotes CI output", () => {
     const source = job("browser");
-    expect(source).toContain(`uses: actions/upload-artifact@${UPLOAD_ARTIFACT_SHA} # v7.0.1`);
+    expect(source).toContain(`uses: actions/upload-artifact@${UPLOAD_ARTIFACT_SHA} # v7.0.2`);
     expect(source).toContain("id: diagnostic_bounds");
     expect(source).toContain('find test-results -type f -printf . | wc -c)" -le 200');
     expect(source).toContain('du -sk test-results | cut -f1)" -le 20480');

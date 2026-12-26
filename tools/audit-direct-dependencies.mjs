@@ -39,7 +39,7 @@ const DIRECT_DEPENDENCIES = Object.freeze({
     "https://github.com/dequelabs/axe-core-npm",
     null,
     {
-      prepare: "npx playwright install && npm run build",
+      prepare: "pnpm exec playwright install && pnpm run build",
     },
   ),
   "@fontsource-variable/ibm-plex-sans": policy(
@@ -64,12 +64,8 @@ const DIRECT_DEPENDENCIES = Object.freeze({
     "types/node",
   ),
   astro: policy("dependencies", "https://github.com/withastro/astro", "packages/astro"),
-  "chrome-launcher": policy(
-    "devDependencies",
-    "https://github.com/GoogleChrome/chrome-launcher",
-    null,
-    { prepublishOnly: "npm run build && npm run test" },
-  ),
+  // chrome-launcher 1.2.3 removed its prepublishOnly lifecycle script.
+  "chrome-launcher": policy("devDependencies", "https://github.com/GoogleChrome/chrome-launcher"),
   eslint: policy("devDependencies", "https://github.com/eslint/eslint"),
   "eslint-plugin-astro": policy(
     "devDependencies",

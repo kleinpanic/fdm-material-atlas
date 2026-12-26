@@ -1,11 +1,11 @@
 export const SHAS = Object.freeze({
   checkout: "3d3c42e5aac5ba805825da76410c181273ba90b1",
-  setupNode: "820762786026740c76f36085b0efc47a31fe5020",
+  setupNode: "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
   configurePages: "45bfe0192ca1faeb007ade9deae92b16b8254a0d",
-  uploadPages: "fc324d3547104276b827a68afc52ff2a11cc49c9",
-  deployPages: "cd2ce8fcbc39b97be8ca5fce6e763baed58fa128",
-  dependencyReview: "a1d282b36b6f3519aa1f3fc636f609c47dddb294",
-  uploadArtifact: "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+  uploadPages: "184611a949513b20f61dfa428290541c8711cfdf",
+  deployPages: "368f82528645a54fb793d4d04e342629a3f51346",
+  dependencyReview: "bbc44d14a204704ccc493733616cd1e93a0321ec",
+  uploadArtifact: "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
 });
 
 export const LYCHEE_URL =
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@${SHAS.checkout} # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@${SHAS.setupNode} # v7.0.0
+      - uses: actions/setup-node@${SHAS.setupNode} # v7.2.0
         with:
           node-version: 22.24.0
           cache: npm
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/checkout@${SHAS.checkout} # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@${SHAS.setupNode} # v7.0.0
+      - uses: actions/setup-node@${SHAS.setupNode} # v7.2.0
         with:
           node-version: 22.24.0
           cache: npm
@@ -78,7 +78,7 @@ jobs:
       - run: npm run ci:all
       - run: npm exec --no -- astro build --outDir dist-pages
       - run: ATLAS_TEST_MODE=pages npm run verify:exact-artifact
-      - uses: actions/upload-pages-artifact@${SHAS.uploadPages} # v5.0.0
+      - uses: actions/upload-pages-artifact@${SHAS.uploadPages} # v5.0.1
         with:
           path: dist-pages
   deploy:
@@ -94,7 +94,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: deployment
-        uses: actions/deploy-pages@${SHAS.deployPages} # v5.0.0
+        uses: actions/deploy-pages@${SHAS.deployPages} # v5.0.1
   probe:
     needs: deploy
     permissions:
@@ -104,7 +104,7 @@ jobs:
       - uses: actions/checkout@${SHAS.checkout} # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@${SHAS.setupNode} # v7.0.0
+      - uses: actions/setup-node@${SHAS.setupNode} # v7.2.0
         with:
           node-version: 22.24.0
       - run: node tools/probe-pages.mjs
@@ -127,7 +127,7 @@ jobs:
       - uses: actions/checkout@${SHAS.checkout} # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/dependency-review-action@${SHAS.dependencyReview} # v5.0.0
+      - uses: actions/dependency-review-action@${SHAS.dependencyReview} # v5.0.1
         with:
           fail-on-severity: moderate
           comment-summary-in-pr: never
@@ -188,7 +188,7 @@ jobs:
         id: links
         continue-on-error: true
         run: "$RUNNER_TEMP/lychee" --config .github/lychee.toml src/data/public/atlas.v1.json
-      - uses: actions/upload-artifact@${SHAS.uploadArtifact} # v7.0.1
+      - uses: actions/upload-artifact@${SHAS.uploadArtifact} # v7.0.2
         with:
           name: link-health-report
           path: link-health.md
@@ -212,7 +212,7 @@ jobs:
       - uses: actions/checkout@${SHAS.checkout} # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@${SHAS.setupNode} # v7.0.0
+      - uses: actions/setup-node@${SHAS.setupNode} # v7.2.0
         with:
           node-version: 22.24.0
           cache: npm

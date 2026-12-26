@@ -35,28 +35,28 @@ const ACTIONS = Object.freeze({
     tag: "v7.0.1",
   }),
   "actions/setup-node": Object.freeze({
-    sha: "820762786026740c76f36085b0efc47a31fe5020",
-    tag: "v7.0.0",
+    sha: "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+    tag: "v7.2.0",
   }),
   "actions/configure-pages": Object.freeze({
     sha: "45bfe0192ca1faeb007ade9deae92b16b8254a0d",
     tag: "v6.0.0",
   }),
   "actions/upload-pages-artifact": Object.freeze({
-    sha: "fc324d3547104276b827a68afc52ff2a11cc49c9",
-    tag: "v5.0.0",
+    sha: "184611a949513b20f61dfa428290541c8711cfdf",
+    tag: "v5.0.1",
   }),
   "actions/deploy-pages": Object.freeze({
-    sha: "cd2ce8fcbc39b97be8ca5fce6e763baed58fa128",
-    tag: "v5.0.0",
+    sha: "368f82528645a54fb793d4d04e342629a3f51346",
+    tag: "v5.0.1",
   }),
   "actions/dependency-review-action": Object.freeze({
-    sha: "a1d282b36b6f3519aa1f3fc636f609c47dddb294",
-    tag: "v5.0.0",
+    sha: "bbc44d14a204704ccc493733616cd1e93a0321ec",
+    tag: "v5.0.1",
   }),
   "actions/upload-artifact": Object.freeze({
-    sha: "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
-    tag: "v7.0.1",
+    sha: "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+    tag: "v7.0.2",
   }),
 });
 
