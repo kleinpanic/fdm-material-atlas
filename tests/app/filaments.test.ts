@@ -1,0 +1,53 @@
+import { expect, it } from "vitest";
+import { grades, store } from "../../src/features/atlas/bambu.ts";
+import { filaments } from "../../src/features/atlas/filaments.ts";
+import { loadPublicAtlas } from "../../src/lib/public-atlas.ts";
+
+it("indexes every guided family and every Bambu shop grade with retail evidence", () => {
+  expect(new Set(filaments.map((row) => row.name)).size).toBe(filaments.length);
+  expect(new Set(filaments.flatMap((row) => (row.slug ? [row.slug] : [])))).toEqual(
+    new Set(loadPublicAtlas().materials.map((row) => row.slug)),
+  );
+  const shops = filaments.flatMap((row) => row.shops);
+  for (const row of filaments) {
+    expect(row.shops.length).toBeGreaterThan(0);
+    for (const shop of row.shops) {
+      const url = new URL(shop.href);
+      expect(url.protocol).toBe("https:");
+      expect(url.pathname.length).toBeGreaterThan(1);
+    }
+  }
+  expect(
+    shops
+      .filter((shop) => shop.href.startsWith(store))
+      .map((shop) => shop.product)
+      .sort(),
+  ).toEqual(
+    grades
+      .filter((grade) => grade.shop)
+      .map((grade) => `Bambu Lab ${grade.name}`)
+      .sort(),
+  );
+});
+
+it("keeps distinct chemistries and specialist equipment visible", () => {
+  const index = new Map(filaments.map((row) => [row.name, row]));
+  for (const name of [
+    "PHA",
+    "PCL",
+    "PVB",
+    "PET",
+    "PEBA",
+    "SEBS",
+    "HDPE",
+    "PA11",
+    "PA6/66",
+    "BVOH",
+    "POM",
+  ]) {
+    expect(index.has(name)).toBe(true);
+  }
+  expect(index.get("PET")?.slug).toBeNull();
+  expect(index.get("PCTG")?.slug).toBe("pctg");
+  expect(index.get("PEEK")?.setup).toBe("Specialist");
+});

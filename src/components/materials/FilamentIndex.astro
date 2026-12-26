@@ -1,0 +1,216 @@
+---
+import { checked, filaments } from "../../features/atlas/filaments.ts";
+import { internalHref } from "../../lib/routes.ts";
+const shops = filaments.flatMap((row) => row.shops);
+const regions = [...new Set(shops.map((shop) => shop.region))].sort();
+const kinds = [...new Set(filaments.map((row) => row.kind))].sort();
+---
+
+<section id="index" aria-labelledby="index-title">
+  <p class="technical-eyebrow">
+    FDM / FFF · Retail listings checked <time datetime={checked}>{checked}</time>
+  </p>
+  <h2 id="index-title">Filament index</h2>
+  <p>
+    {filaments.length} materials and variants · {shops.length} retail examples. Shop links show where
+    individual spools were listed. Stock, diameters and shipping vary. Index-only entries have no selector
+    score.
+  </p>
+  <p>
+    <strong>Desktop</strong> covers common setups. <strong>Special setup</strong> may need a dryer, enclosure,
+    wear-resistant nozzle, flexible feed path or second extruder. <strong>Specialist</strong>
+    grades can require industrial heat or fume controls. Check the exact spool’s technical and safety
+    sheets before printing.
+  </p>
+  <div class="filters" hidden>
+    <label
+      >Search the filament index
+      <input type="search" placeholder="Nylon, PET-CF, Fiberlogy…" />
+    </label>
+    <label
+      >Material type
+      <select
+        ><option value="">All types</option>{kinds.map((kind) => <option>{kind}</option>)}</select
+      >
+    </label>
+    <label
+      >Printer setup
+      <select
+        ><option value="">All setups</option><option>Desktop</option><option>Special setup</option
+        ><option>Specialist</option></select
+      >
+    </label>
+    <label
+      >Shop region
+      <select
+        ><option value="">All regions</option>{
+          regions.map((region) => <option>{region}</option>)
+        }</select
+      >
+    </label>
+    <button type="button">Reset index</button>
+  </div>
+  <p aria-live="polite" id="index-count"></p>
+  <ul aria-label="Retail filaments" tabindex="0">
+    {
+      filaments.map(({ name, description, kind, setup, slug, shops }) => (
+        <li data-kind={kind} data-setup={setup}>
+          <div>
+            <>
+              <strong>{name}</strong>
+              <span>{description}</span>
+            </>
+          </div>
+          <div>
+            {kind}
+            <span>{setup}</span>
+          </div>
+          <div>
+            {shops.map(({ product, region, href }) => (
+              <a data-region={region} href={href}>
+                {product} · {region} ↗
+              </a>
+            ))}
+          </div>
+          {slug ? (
+            <a href={internalHref(import.meta.env.BASE_URL, { id: "material", slug })}>
+              {name} guide
+            </a>
+          ) : (
+            <span>Index only</span>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+  <a href="#bambu">See Bambu Lab settings</a>
+</section>
+
+<script>
+  const index = document.querySelector<HTMLElement>("#index")!;
+  const controls = index.querySelector<HTMLElement>(".filters")!;
+  const query = controls.querySelector("input")!;
+  const selects = controls.querySelectorAll("select");
+  const list = index.querySelector("ul")!;
+  const normalize = (value: string) => value.toLowerCase().replace(/[\s/-]+/gu, "");
+  const entries = Array.from(list.querySelectorAll("li"), (row) => ({
+    row,
+    text: normalize(row.firstElementChild!.textContent),
+    shops: Array.from(row.querySelectorAll<HTMLAnchorElement>("a[data-region]"), (link) => ({
+      link,
+      text: normalize(link.textContent),
+    })),
+  }));
+  function filter() {
+    const terms = query.value.trim().split(/\s+/u).map(normalize);
+    const type = selects[0]!.value;
+    const setup = selects[1]!.value;
+    const region = selects[2]!.value;
+    let count = 0;
+    for (const { row, text, shops } of entries) {
+      let available = false;
+      for (const { link, text: product } of shops) {
+        link.hidden =
+          Boolean(region && link.dataset.region !== region) ||
+          !terms.every((term) => text.includes(term) || product.includes(term));
+        if (!link.hidden) available = true;
+      }
+      row.hidden =
+        !available ||
+        Boolean(type && row.dataset.kind !== type) ||
+        Boolean(setup && row.dataset.setup !== setup);
+      if (!row.hidden) count++;
+    }
+    list.scrollTop = 0;
+    index.querySelector("#index-count")!.textContent = count
+      ? `${count} of ${entries.length} entries`
+      : "No matches. Try another name or reset the index.";
+  }
+  controls.addEventListener("input", filter);
+  controls.querySelector("button")!.addEventListener("click", () => {
+    query.value = "";
+    selects.forEach((select) => (select.selectedIndex = 0));
+    filter();
+    query.focus();
+  });
+  controls.hidden = false;
+  filter();
+</script>
+
+<style>
+  #index {
+    margin-block: var(--spacing-section);
+    border-block-start: var(--size-rule-heavy) solid var(--color-accent);
+    padding-block-start: var(--spacing-4);
+  }
+  h2 {
+    margin-block: var(--spacing-3);
+  }
+  p {
+    max-inline-size: 82ch;
+  }
+  .filters:not([hidden]),
+  li:not([hidden]) {
+    display: grid;
+    gap: var(--spacing-3);
+    align-items: start;
+  }
+  .filters:not([hidden]) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    align-items: end;
+  }
+  label {
+    display: grid;
+    gap: var(--spacing-1);
+  }
+  input,
+  select,
+  button {
+    min-inline-size: 0;
+    min-block-size: var(--size-target-min);
+    padding: var(--spacing-2);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border: var(--size-rule) solid var(--color-rule-strong);
+    font: inherit;
+  }
+  button {
+    cursor: pointer;
+    font-weight: var(--font-weight-semibold);
+  }
+  ul {
+    list-style: none;
+    max-block-size: 70vh;
+    overflow: auto;
+    padding: 0;
+    background: var(--color-surface);
+    border: var(--size-rule) solid var(--color-rule);
+  }
+  li {
+    padding: var(--spacing-4);
+    border-block-end: var(--size-rule) solid var(--color-rule);
+    overflow-wrap: anywhere;
+  }
+  span {
+    display: block;
+    color: var(--color-ink-muted);
+  }
+  li a:not([hidden]) {
+    display: block;
+    padding-block: var(--spacing-1);
+  }
+  @media (min-width: 48rem) {
+    li:not([hidden]) {
+      grid-template-columns: 3fr 2fr 4fr 2fr;
+    }
+  }
+  @media print {
+    ul {
+      overflow: visible;
+      max-block-size: none;
+    }
+    .filters:not([hidden]) {
+      display: none;
+    }
+  }
+</style>

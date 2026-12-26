@@ -145,3 +145,26 @@ If a maintenance issue opens, use its linked workflow run as the starting point.
 Use Git revert for a released commit when a clean inverse change restores valid data and behavior. For a schema migration, reference change, or later dependent edit that cannot be reversed safely, make a forward fix with its own validation, diff summary, tests, and pull request.
 
 Do not repair a public data problem by rewriting shared history. Keep the correction reviewable and preserve the reason for the change in normal Git history.
+
+## Cross-brand filament index
+
+`/materials/#index` covers FDM/FFF filament marketed by the spool to individuals.
+On 2026-12-25 the index grouped 113 retail examples into 78 entries across US,
+EU, UK and Swiss storefronts. Each link points to a product listing with a price,
+variant or ordering option. Two hardnesses can share one product page. A listing
+does not establish local stock, shipping, certification or printer compatibility.
+The 23 guided families remain the only inputs to selection and scoring.
+
+For each refresh, open the example links in `src/features/atlas/filaments.ts`,
+confirm product name, region and retail option, and replace unavailable lines.
+Check the Bambu collection separately as described above. Review the equipment
+classification against manufacturer instructions, update the check date and
+counts, then run the filament and materials browser tests. Use a null slug when
+there is no matching guide. Group finishes and hardness variants; keep different
+polymers distinct. A composite listing proves only that composite is offered.
+
+Scope excludes resins, powders, pellets, bundles, quote-only products and
+industrial feedstock without a consumer shop listing. Specialist spools are
+included for identification. The survey did not establish plain PCT, PBS,
+SBS or unfilled PA612 retail availability. It is a maintained sample of the
+market, not a complete inventory of every brand or color.
