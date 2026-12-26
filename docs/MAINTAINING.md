@@ -201,9 +201,18 @@ ESD-PCTG, so the entry labels its other values as MAX-G PCTG.
 
 ## Local publication guard
 
-`npm run release:local:pre` and `release:local:post` predate GitHub merges. Their repository
-guard requires every commit to have the maintainer as author and committer, so squash merges and
-Dependabot commits on `main` fail it. Publishing does not use it: merge a pull request after the
-required checks pass, and the Pages workflow deploys `main`. Do not rewrite public history to
-satisfy the guard. `FDM_PUBLICATION_SENSITIVE_FILE` is a private list of exact strings
-for that local release check only; never commit it.
+The repository guard (`node tools/check-repository.mjs --remote-policy any`) checks the commits
+reachable from `HEAD` that are not yet on the published `origin/main` baseline. New commits must
+have the maintainer as author and committer and must not carry AI or bot attribution, including
+in co-author trailers. Published history is the trusted baseline: GitHub squash merges list
+GitHub as committer and Dependabot as author of dependency bumps, and older commits predate the
+guard, so neither is re-litigated and no history rewrite is needed.
+
+`npm run release:local:pre` and `release:local:post` remain staging-clone checks: they require a
+clean clone whose only refs are `main` (and `origin/main` after publication), built artifacts, and
+the sensitive-patterns file below. Normal publishing does not use them: merge a pull request
+after the required checks pass, and the Pages workflow deploys `main`.
+
+`FDM_PUBLICATION_SENSITIVE_FILE` points at a private JSON list of exact strings (at most 128) that
+must never be published, kept outside the repository for the local release scan only; never commit
+it.

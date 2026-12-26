@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import astroConfig from "../../astro.config.mjs";
 
 const APPROVED_PACKAGES = {
-  "@astrojs/preact": "6.0.4",
+  "@astrojs/preact": "6.1.7",
   preact: "10.29.8",
 } as const;
 

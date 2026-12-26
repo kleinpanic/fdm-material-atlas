@@ -408,13 +408,43 @@ test("allows human names that contain harmless attribution substrings", async ()
   }
 });
 
-test("checks commits reachable from refs outside the current branch", async () => {
+test("does not check commits reachable only from other refs", async () => {
   const { child } = createNestedRepositories();
   commitFile(child);
   git(child, ["checkout", "-b", "unsafe-history"]);
   commitFile(child, { filename: "unsafe.txt", authorName: "Different Person" });
   git(child, ["checkout", "main"]);
 
+  const inspection = await assertRepository({
+    cwd: child,
+    expectedRoot: child,
+    remotePolicy: "absent",
+  });
+  assert.equal(inspection.historyIdentityMatches, true);
+});
+
+test("treats origin/main as the trusted baseline and still checks newer commits", async () => {
+  const { child } = createNestedRepositories();
+  commitFile(child, {
+    filename: "published.txt",
+    message: "Published subject\n\nCo-authored-by: Claude <synthetic@example.test>",
+    authorName: "Different Person",
+    authorEmail: "different@example.test",
+  });
+  const published = git(child, ["rev-parse", "HEAD"]);
+  git(child, ["update-ref", "refs/remotes/origin/main", published]);
+  commitFile(child, { filename: "next.txt", message: "Next fixture" });
+
+  const inspection = await assertRepository({
+    cwd: child,
+    expectedRoot: child,
+    remotePolicy: "absent",
+  });
+  assert.equal(inspection.historyIdentityMatches, true);
+  assert.equal(inspection.historyAttributionAllowed, true);
+  assert.equal(inspection.commitCount, 2);
+
+  commitFile(child, { filename: "unsafe.txt", authorName: "Different Person" });
   await expectRule(
     assertRepository({ cwd: child, expectedRoot: child, remotePolicy: "absent" }),
     "history-identity-mismatch",
