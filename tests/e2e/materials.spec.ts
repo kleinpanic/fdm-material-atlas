@@ -23,6 +23,24 @@ const slugs = readdirSync(resolve(`dist-test/${mode}/materials`), { withFileType
   .map(({ name }) => name)
   .sort();
 
+test("Bambu grade lookup distinguishes PET and PETG and preserves family links", async ({
+  page,
+}) => {
+  await page.goto(`${basePath}materials/#bambu`);
+  const search = page.getByLabel("Find a filament");
+  await search.fill("PET-CF");
+  const rows = page.locator("#bambu tbody tr:visible");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("260–300");
+  await expect(rows.locator("a")).toHaveCount(1);
+  await search.fill("PETG-CF");
+  await expect(rows.locator("td a")).toHaveAttribute("href", `${basePath}materials/petg-cf/`);
+  await search.fill("unlisted");
+  await expect(page.locator("#grade-count")).toContainText("No matches");
+  await search.clear();
+  await expect(rows).toHaveCount(46);
+});
+
 test("the no-script atlas lists every canonical material and links to static references", async ({
   browser,
 }) => {

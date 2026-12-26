@@ -8,6 +8,38 @@ Maintenance uses the committed public data in `src/data/public/atlas.v1.json` an
 
 Make changes on a branch. Submit every material-data change through a pull request. A reviewer must be able to understand the public fact change and its evidence from the repository diff alone.
 
+## Bambu Lab grade audit · 2026-12-25
+
+The selector ranks 23 generic families. The separate [grade index](../src/features/atlas/bambu.ts)
+records manufacturer data for the atlas. A family link is a reading aid only. Never transfer
+ratings, hardware requirements or thermal limits between a grade and a family.
+
+Recheck the [US filament collection](https://us.store.bambulab.com/collections/bambu-lab-3d-printer-filament)
+with `?page=1` through the final page. Deduplicate repeated cards by product handle. This audit
+found 12, 12, 12, 12 and 9 listings; page 6 repeated page 1. Include unavailable grades.
+Cross-check [EU PLA](https://eu.store.bambulab.com/collections/pla),
+[PETG](https://eu.store.bambulab.com/collections/petg), [ABS/ASA](https://eu.store.bambulab.com/collections/asa-abs),
+[PC/TPU](https://eu.store.bambulab.com/collections/pc-tpu), [PA/PET](https://eu.store.bambulab.com/collections/pa-pet),
+[PPS](https://eu.store.bambulab.com/collections/pps) and [support](https://eu.store.bambulab.com/collections/support).
+
+| US page | Grade listings | Excluded or consolidated listings                                                                                                |
+| ------- | -------------: | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1       |              9 | Basic and Matte 10 packs, New Year's Glamour Box                                                                                 |
+| 2       |              7 | Sparkling Holiday Set, Classic Christmas Kit, two mystery boxes, Winter Wonderland Collection                                    |
+| 3       |             11 | Reusable spool                                                                                                                   |
+| 4       |              9 | [Palette CMYKW](https://us.store.bambulab.com/en/products/pla-palette-cmykw) grouped with Palette, starter pack, color trial set |
+| 5       |              6 | Lithophane bundle, swatches, backlight board                                                                                     |
+
+The 42 listings yield 43 grades because TPU 85A and 90A share a page. Check names and values
+against the [Filament Guide](https://bambulab.com/en/filament/guide) by column, including the
+PLA Silk link to Multi-Color. Record nozzle temperature in °C, dry-before-use requirement,
+supported nozzle options and HDT at 0.45 MPa in °C. Steel includes stainless and hardened;
+retain hardened-only restrictions. Leave missing fields null (including Gradient and Palette).
+PLA Lite appears in the guide. [PETG HF](https://wiki.bambulab.com/en/filament/petg) and
+[Support for PA/PET](https://wiki.bambulab.com/en/filament/support) appear in the wiki.
+Keep these three separate from shop counts. Update the date, audit and `tests/app/bambu.test.ts`
+together when the inventory changes.
+
 ## Schema evolution
 
 The `schemaVersion` field identifies the accepted Atlas envelope. Version 1 is defined by `src/data/schema/atlas.ts` and its referenced schema modules.
