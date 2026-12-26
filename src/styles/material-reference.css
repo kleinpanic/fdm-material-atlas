@@ -59,7 +59,9 @@
   border-block-start: 0;
 }
 @media screen {
-  .material-reference__sections > section:not(:first-child):not(:target):not(:focus-within) {
+  /* Keep the comparison form hit-testable on the first frame after a jump. */
+  .material-reference__sections
+    > section:not(:first-child):not(:target):not(:focus-within):not(#relationships) {
     content-visibility: auto;
     contain-intrinsic-block-size: auto var(--material-section-intrinsic-size);
   }
@@ -84,9 +86,6 @@
   #limitations {
     --material-section-intrinsic-size: 295px;
   }
-  #relationships {
-    --material-section-intrinsic-size: 2020px;
-  }
 }
 @media screen and (max-width: 39.999rem) {
   #thermal {
@@ -109,9 +108,6 @@
   }
   #limitations {
     --material-section-intrinsic-size: 493px;
-  }
-  #relationships {
-    --material-section-intrinsic-size: 2386px;
   }
 }
 .material-fact-list {

@@ -52,12 +52,12 @@ describe("material detail route source", () => {
       ["starting-profile", "1354px"],
       ["evidence", "3005px"],
       ["limitations", "295px"],
-      ["relationships", "2020px"],
     ]) {
       expect(css).toMatch(
         new RegExp(`#${id}\\s*\\{\\s*--material-section-intrinsic-size:\\s*${size};`, "u"),
       );
     }
+    expect(css).toContain(":not(#relationships)");
     expect(css).toContain("@media screen and (max-width: 39.999rem)");
     expect(css).not.toMatch(/:has\(\s*~\s*section:focus-within\s*\)/u);
     expect(css).not.toMatch(/:has\(\s*~\s*section:target\s*\)/u);
