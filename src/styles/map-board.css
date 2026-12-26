@@ -41,15 +41,12 @@
   align-content: center;
   max-block-size: var(--map-hero-max);
   min-block-size: min(15rem, var(--map-hero-max));
-  padding: clamp(var(--spacing-6), 4vw, var(--spacing-8));
-  border-block: var(--size-rule) solid var(--color-rule);
-  border-inline-start: 0.35rem solid var(--color-accent);
-  background: var(--map-panel);
+  padding-block: clamp(var(--spacing-6), 4vw, var(--spacing-8));
+  border-block-end: var(--size-rule-strong) solid var(--color-rule-strong);
 }
 
 .map-hero .technical-eyebrow {
-  margin-block-end: var(--spacing-2);
-  color: var(--color-accent);
+  margin-block-end: var(--spacing-4);
 }
 
 .map-hero h1 {
@@ -63,7 +60,8 @@
 .map-hero__lede {
   max-inline-size: var(--width-reading);
   margin: 0;
-  color: var(--color-ink-muted);
+  color: var(--color-ink);
+  font-size: var(--text-lede);
 }
 
 .map-caution {
@@ -95,6 +93,16 @@
   margin-block: 0 var(--spacing-2);
 }
 
+.map-caution h2,
+.map-method-note h2 {
+  font-size: var(--text-subheading);
+  letter-spacing: normal;
+}
+
+.map-lane-directory .technical-eyebrow {
+  margin-block-end: var(--spacing-3);
+}
+
 .map-caution p,
 .map-method-note p,
 .map-lane-directory header p {
@@ -106,7 +114,8 @@
   gap: var(--spacing-6);
   margin-block: var(--spacing-8);
   padding: clamp(var(--spacing-4), 3vw, var(--spacing-8));
-  border-block: var(--size-rule-strong) solid var(--color-accent);
+  border: var(--size-rule) solid var(--color-rule);
+  border-block-start: var(--size-rule-heavy) solid var(--color-accent);
   background: var(--color-surface);
 }
 
@@ -116,6 +125,7 @@
 
 .map-comparison__header h2 {
   margin-block: var(--spacing-2);
+  font-size: var(--text-title);
 }
 
 .map-comparison__header p:last-child {
@@ -782,6 +792,12 @@
   background: var(--map-panel);
 }
 
+@media (min-width: 64rem) {
+  .map-hero h1 {
+    font-size: clamp(2.5rem, 3.6vw, 3.25rem);
+  }
+}
+
 @media (max-width: 63.999rem) {
   .map-mode-index ol,
   .decision-lane-index ol {
@@ -816,7 +832,7 @@
 
   .map-hero {
     min-block-size: auto;
-    padding: var(--spacing-4);
+    padding-block: var(--spacing-6);
   }
 
   .map-mode-index ol,

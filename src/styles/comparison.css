@@ -10,12 +10,23 @@
   max-inline-size: var(--width-page);
 }
 
+.compare-orientation > p:not([class]) {
+  max-inline-size: var(--width-reading);
+  font-size: var(--text-lede);
+}
+
 .compare-nonranking,
 .compare-thermal-caution,
 .compare-method-note {
   border-inline-start: var(--size-rule-strong) solid var(--color-caution-verify);
   background: var(--color-surface-subtle);
   padding: var(--spacing-4) var(--spacing-6);
+}
+
+.compare-method-note h2 {
+  margin-block-start: 0;
+  font-size: var(--text-subheading);
+  letter-spacing: normal;
 }
 
 .compare-thermal-caution strong {
@@ -61,9 +72,16 @@
 .compare-selection__slot select {
   inline-size: 100%;
   border: var(--size-rule) solid var(--color-rule);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  padding-inline: var(--spacing-2);
+  background: var(--color-page);
+  color: var(--color-ink-strong);
+  padding-inline: var(--spacing-3);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-regular);
+}
+
+.compare-selection__slot select:hover {
+  border-color: var(--color-rule-strong);
 }
 
 .compare-island form > button {
@@ -71,10 +89,15 @@
   border: var(--size-rule-strong) solid var(--color-accent);
   background: var(--color-accent);
   color: var(--color-surface);
-  padding: var(--spacing-2) var(--spacing-4);
+  padding: var(--spacing-2) var(--spacing-6);
   font: inherit;
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
+}
+
+.compare-island form > button:hover:not(:disabled) {
+  border-color: var(--color-ink-strong);
+  background: var(--color-ink-strong);
 }
 
 .compare-island form > button:focus-visible {
@@ -105,7 +128,7 @@
 
 .comparison-group {
   min-inline-size: 0;
-  border-block-start: var(--size-rule-strong) solid var(--color-rule);
+  border-block-start: var(--size-rule-strong) solid var(--color-rule-strong);
 }
 .comparison-group > h2 {
   margin-block-end: var(--spacing-2);
