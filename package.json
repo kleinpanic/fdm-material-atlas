@@ -73,7 +73,7 @@
     "chrome-launcher": "1.2.3",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
-    "html-validate": "11.29.0",
+    "html-validate": "11.30.0",
     "lighthouse": "13.9.1",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "0.14.1",
